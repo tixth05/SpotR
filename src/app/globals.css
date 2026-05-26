@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --navy: #0a0f1e;
+  --accent: #00ff87;
+  --card: #141b2d;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  background: var(--navy);
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background-color: #0A0F1E;
+  color: #ffffff;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: 'Syne', sans-serif;
+}
+
+@layer utilities {
+  .opacity-0-start {
+    opacity: 0;
+  }
+}
