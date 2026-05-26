@@ -21,7 +21,7 @@ export function JoinRoomFlow() {
   const searchParams = useSearchParams();
   const { showToast } = useToast();
   const { profile, guestName } = useAuth();
-  const [code, setCode] = useState(searchParams.get("code") ?? "");
+  const [code, setCode] = useState(searchParams?.get("code") ?? "");
   const [shake, setShake] = useState(false);
   const [validating, setValidating] = useState(false);
   const [notFound, setNotFound] = useState(false);

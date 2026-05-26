@@ -7,7 +7,8 @@ import { type ReactNode } from "react";
 
 const HIDE_CHROME = ["/login", "/signup"];
 
-function shouldHideChrome(pathname: string): boolean {
+function shouldHideChrome(pathname: string | null): boolean {
+  if (!pathname) return false;
   if (HIDE_CHROME.includes(pathname)) return true;
   if (pathname.startsWith("/match/")) return true;
   return false;

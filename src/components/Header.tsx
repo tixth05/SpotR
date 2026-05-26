@@ -54,7 +54,7 @@ export function Header() {
   return (
     <>
       <header className="fixed left-0 right-0 top-0 z-50 h-14 border-b border-border bg-navy/95 backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-4">
+        <div className="relative mx-auto flex h-full max-w-6xl items-center justify-between px-4">
           
           {/* MOBILE LOGGED-OUT: Hamburger LEFT of Logo */}
           {!loading && !loggedIn && (
@@ -72,7 +72,7 @@ export function Header() {
           {/* Logo (Left for desktop and logged in mobile) */}
           <Link
             href="/"
-            className="font-syne text-lg font-bold text-white transition-opacity hover:opacity-90 flex items-center gap-1.5"
+            className="font-syne text-lg font-bold text-white transition-opacity hover:opacity-90 flex items-center gap-1.5 absolute left-1/2 -translate-x-1/2 md:static md:left-0 md:transform-none"
           >
             🏟️ SpotR
           </Link>
@@ -80,30 +80,12 @@ export function Header() {
           {/* DESKTOP LOGGED-IN: Center Nav */}
           {loggedIn && !loading && (
             <nav className="hidden md:flex items-center gap-6 text-sm font-semibold">
-              <Link
-                href="/dashboard"
-                className={`transition-colors hover:text-white ${pathname === "/dashboard" ? "text-accent" : "text-muted"}`}
-              >
-                Dashboard
-              </Link>
-              <Link
-                href="/create"
-                className={`transition-colors hover:text-white ${pathname === "/create" ? "text-accent" : "text-muted"}`}
-              >
-                Create Match
-              </Link>
-              <Link
-                href="/join"
-                className={`transition-colors hover:text-white ${pathname === "/join" ? "text-accent" : "text-muted"}`}
-              >
-                Join Match
-              </Link>
-              <Link
-                href="/leaderboard"
-                className={`transition-colors hover:text-white ${pathname === "/leaderboard" ? "text-accent" : "text-muted"}`}
-              >
-                Leaderboard
-              </Link>
+              <Link href="/dashboard" className={`transition-colors hover:text-white ${pathname === "/dashboard" ? "text-accent" : "text-muted"}`}>Dashboard</Link>
+              <Link href="/leaderboard" className={`transition-colors hover:text-white ${pathname === "/leaderboard" ? "text-accent" : "text-muted"}`}>Leaderboard</Link>
+              <Link href="/match-history" className={`transition-colors hover:text-white ${pathname === "/match-history" ? "text-accent" : "text-muted"}`}>Match History</Link>
+              <Link href="/features" className={`transition-colors hover:text-white ${pathname === "/features" ? "text-accent" : "text-muted"}`}>Features</Link>
+              <Link href="/support" className={`transition-colors hover:text-white ${pathname === "/support" ? "text-accent" : "text-muted"}`}>Support</Link>
+              <Link href="/pricing" className={`transition-colors hover:text-white ${pathname === "/pricing" ? "text-accent" : "text-muted"}`}>Pricing</Link>
             </nav>
           )}
 
@@ -158,11 +140,11 @@ export function Header() {
                       Profile
                     </Link>
                     <Link
-                      href="/pricing"
+                      href="/match-history"
                       onClick={() => setDropdownOpen(false)}
                       className="block px-4 py-3 text-sm text-white transition-colors hover:bg-white/5 border-t border-border/50"
                     >
-                      Pricing
+                      Match History
                     </Link>
                     <div className="h-px bg-border" />
                     <button
@@ -179,11 +161,11 @@ export function Header() {
 
             {/* MOBILE LOGGED-IN: Hamburger RIGHT of Header */}
             {loggedIn && !loading && (
-              <button
-                onClick={() => setMenuOpen(!menuOpen)}
-                className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-white transition-colors hover:bg-white/10 md:hidden"
-                aria-label="Toggle Menu"
-              >
+               <button
+                 onClick={() => setMenuOpen(!menuOpen)}
+                 className="absolute right-0 flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-white transition-colors hover:bg-white/10 md:hidden"
+                 aria-label="Toggle Menu"
+               >
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                 </svg>
@@ -229,29 +211,41 @@ export function Header() {
                 {/* Top Section */}
                 <div className="flex flex-col gap-3 py-2">
                   <Link
-                    href="/dashboard"
-                    className={`text-base font-semibold transition-colors ${pathname === "/dashboard" ? "text-accent" : "text-white"}`}
-                  >
-                    Dashboard
-                  </Link>
-                  <Link
-                    href="/create"
-                    className={`text-base font-semibold transition-colors ${pathname === "/create" ? "text-accent" : "text-white"}`}
-                  >
-                    Create Match
-                  </Link>
-                  <Link
-                    href="/join"
-                    className={`text-base font-semibold transition-colors ${pathname === "/join" ? "text-accent" : "text-white"}`}
-                  >
-                    Join Match
-                  </Link>
-                  <Link
-                    href="/leaderboard"
-                    className={`text-base font-semibold transition-colors ${pathname === "/leaderboard" ? "text-accent" : "text-white"}`}
-                  >
-                    Leaderboard
-                  </Link>
+                  href="/dashboard"
+                  className={`text-base font-semibold transition-colors ${pathname === "/dashboard" ? "text-accent" : "text-white"}`}
+                >
+                  Dashboard
+                </Link>
+                <Link
+                  href="/match-history"
+                  className={`text-base font-semibold transition-colors ${pathname === "/match-history" ? "text-accent" : "text-white"}`}
+                >
+                  Match History
+                </Link>
+                <Link
+                  href="/create"
+                  className={`text-base font-semibold transition-colors ${pathname === "/create" ? "text-accent" : "text-white"}`}
+                >
+                  Create Match
+                </Link>
+                <Link
+                  href="/join"
+                  className={`text-base font-semibold transition-colors ${pathname === "/join" ? "text-accent" : "text-white"}`}
+                >
+                  Join Match
+                </Link>
+                <Link
+                  href="/leaderboard"
+                  className={`text-base font-semibold transition-colors ${pathname === "/leaderboard" ? "text-accent" : "text-white"}`}
+                >
+                  Leaderboard
+                </Link>
+                <Link
+                  href="/pricing"
+                  className={`text-base font-semibold transition-colors ${pathname === "/pricing" ? "text-accent" : "text-white"}`}
+                >
+                  Pricing
+                </Link>
                 </div>
 
                 <div className="border-t border-border/50 my-2" />
@@ -266,13 +260,7 @@ export function Header() {
                     Profile
                   </Link>
                   <Link
-                    href="/pricing"
-                    className={`block text-base font-semibold transition-colors ${pathname === "/pricing" ? "text-accent" : "text-white"}`}
-                  >
-                    Pricing
-                  </Link>
-                  <Link
-                    href="mailto:hello@spotr.app"
+                    href="/support"
                     className="block text-base font-semibold text-white transition-colors hover:text-accent"
                   >
                     Support

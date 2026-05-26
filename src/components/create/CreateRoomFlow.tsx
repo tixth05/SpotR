@@ -8,7 +8,8 @@ import { BackButton } from "@/components/layout/BackButton";
 import { StepIndicator } from "@/components/create/StepIndicator";
 import { Button } from "@/components/ui/Button";
 import { TextInput } from "@/components/ui/TextInput";
-import { CREATE_SPORTS, type Sport } from "@/lib/types";
+import { CREATE_SPORTS, type Sport, sportLabel } from "@/lib/types";
+import { COURTS_BY_SPORT_AND_CITY } from "@/lib/courts";
 import {
   createRoom,
   createUniqueRoomCode,
@@ -18,25 +19,16 @@ import { isFirebaseConfigured } from "@/lib/firebase";
 import { openWhatsAppShare, joinRoomMessage } from "@/lib/whatsapp";
 import { useToast } from "@/hooks/useToast";
 import { useAuth } from "@/hooks/useAuth";
+import { getUserProfile } from "@/lib/users";
+
 
 type Step = 1 | 2 | 3;
 
-const COURT_OPTIONS = [
-  "YMCA Courts Mumbai",
-  "Kankaria Sports Complex Ahmedabad",
-  "Sardar Patel Stadium Ahmedabad",
-  "DLF Club Gurugram",
-  "Bombay Gymkhana",
-  "Shree Shiv Chhatrapati Sports Complex Pune",
-  "Kanteerava Stadium Bangalore",
-  "Nehru Stadium Chennai",
-  "Siri Fort Sports Complex Delhi",
-  "Lal Bahadur Shastri Stadium Hyderabad",
-  "Gujarat University Sports Ground",
-  "Other (enter manually)",
-];
+
+
 
 export function CreateRoomFlow() {
+  const [city, setCity] = useState("");
   const router = useRouter();
   const { showToast } = useToast();
   const { user, profile, isGuest, loading: authLoading } = useAuth();
@@ -53,6 +45,34 @@ export function CreateRoomFlow() {
   const [loading, setLoading] = useState(false);
   const [firebaseError, setFirebaseError] = useState("");
 
+  // State for court suggestions
+  const [courtSuggestions, setCourtSuggestions] = useState<string[]>([]);
+  const [courtLoading, setCourtLoading] = useState(false);
+
+  // Fetch suggestions from hardcoded data
+  const fetchCourtSuggestions = async (query: string) => {
+    if (!city || !sport) return;
+    setCourtLoading(true);
+    try {
+      const sportLabelStr = sportLabel(sport);
+      const courts = COURTS_BY_SPORT_AND_CITY[city]?.[sportLabelStr] ?? [];
+      setCourtSuggestions(courts.slice(0, 10));
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setCourtLoading(false);
+    }
+  };
+
+  // Effect to fetch suggestions when search changes
+  useEffect(() => {
+    if (courtSearch.trim()) {
+      fetchCourtSuggestions(courtSearch.trim());
+    } else {
+      setCourtSuggestions([]);
+    }
+  }, [courtSearch, sport, city]);
+
   useEffect(() => {
     if (authLoading) return;
     if (isGuest) {
@@ -67,6 +87,13 @@ export function CreateRoomFlow() {
       setName(profile.name);
     }
   }, [authLoading, isGuest, user, profile, name, router]);
+
+  // Set city from user profile if available
+  useEffect(() => {
+    if (profile?.city) {
+      setCity(profile.city);
+    }
+  }, [profile]);
 
   const selectSport = (s: Sport) => {
     setSport(s);
@@ -108,7 +135,8 @@ export function CreateRoomFlow() {
     }
   };
 
-  const filteredCourts = COURT_OPTIONS.filter((court) =>
+  // Filtered suggestions for dropdown
+  const filteredCourts = courtSuggestions.filter((court) =>
     court.toLowerCase().includes(courtSearch.trim().toLowerCase())
   );
 
@@ -259,7 +287,7 @@ export function CreateRoomFlow() {
                 {showCourtOptions && (
                   <ul className="absolute z-20 mt-2 max-h-56 w-full overflow-y-auto rounded-2xl border border-white/10 bg-card p-2 shadow-xl">
                     {(filteredCourts.length > 0
-                      ? filteredCourts
+                      ? [...filteredCourts, "Other (enter manually)"]
                       : ["Other (enter manually)"]
                     ).map((court) => (
                       <li key={court}>
