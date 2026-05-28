@@ -54,7 +54,7 @@ export default function MatchCard({
   })();
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
+    <Link href={`/summary/${matchCode}`} className="block cursor-pointer hover:border-[#00FF87] transition-all rounded-xl border border-border bg-card p-4 shadow-sm">
       <div className="flex items-center justify-between mb-2">
         <span className="text-xl">{emoji} {sport}</span>
         <span className={`px-2 py-0.5 text-xs rounded ${badgeColor} text-white capitalize`}>{result}</span>
@@ -66,12 +66,7 @@ export default function MatchCard({
       <div className="text-xs text-muted mb-3">
         {formattedDate} • {duration} • {outCalls} calls
       </div>
-      <Link
-        href={`/summary/${matchCode}`}
-        className="inline-block rounded bg-accent px-3 py-1 text-xs font-medium text-navy transition-colors hover:brightness-110"
-      >
-        View Summary
-      </Link>
-    </div>
+      <div className="text-xs text-green-400 text-right">View Summary →</div>
+    </Link>
   );
 }

@@ -3,27 +3,28 @@
 import { AnimatedGrid } from "@/components/landing/AnimatedGrid";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/hooks/useAuth";
+import ScrollyFeatures from "@/components/ScrollyFeatures";
 
 const steps = [
   {
-    emoji: "🎯",
     title: "Create a room",
     copy: "Pick your sport and get a code",
+    emoji: "🎯",
   },
   {
-    emoji: "📲",
     title: "Share the code",
     copy: "Send via WhatsApp, friends join instantly",
+    emoji: "🔗",
   },
   {
-    emoji: "🎥",
     title: "Mount your device",
     copy: "Point camera at the court",
+    emoji: "📹",
   },
   {
-    emoji: "✅",
     title: "Play",
     copy: "We call every OUT automatically",
+    emoji: "🏓",
   },
 ];
 
@@ -60,7 +61,7 @@ export function LandingContent() {
         <AnimatedGrid />
         <div className="relative z-10 mx-auto flex min-h-[calc(100vh-56px)] max-w-5xl flex-col items-center justify-center gap-6 px-4 text-center">
           <h1 className="font-syne text-[clamp(40px,6vw,72px)] font-extrabold leading-tight text-white">
-            Never argue about <span className="text-accent">OUT</span> again.
+            Play the Sport. We handle the <span className="text-accent">ARGUMENTS.</span>
           </h1>
           <p className="text-lg text-gray-600">
             AI-powered line detection for every court.
@@ -115,15 +116,9 @@ export function LandingContent() {
           Features
         </h2>
         <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-          {features.map((feature) => (
-            <article key={feature.title} className="rounded-2xl bg-card p-5">
-              <span className="text-3xl">{feature.emoji}</span>
-              <h3 className="mt-3 font-semibold text-white">
-                {feature.title}
-              </h3>
-              <p className="mt-1 text-sm text-muted">{feature.copy}</p>
-            </article>
-          ))}
+
+
+          <ScrollyFeatures />
         </div>
       </section>
     </main>

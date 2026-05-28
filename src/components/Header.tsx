@@ -80,9 +80,6 @@ export function Header() {
           {/* DESKTOP LOGGED-IN: Center Nav */}
           {loggedIn && !loading && (
             <nav className="hidden md:flex items-center gap-6 text-sm font-semibold">
-              <Link href="/dashboard" className={`transition-colors hover:text-white ${pathname === "/dashboard" ? "text-accent" : "text-muted"}`}>Dashboard</Link>
-              <Link href="/leaderboard" className={`transition-colors hover:text-white ${pathname === "/leaderboard" ? "text-accent" : "text-muted"}`}>Leaderboard</Link>
-              <Link href="/match-history" className={`transition-colors hover:text-white ${pathname === "/match-history" ? "text-accent" : "text-muted"}`}>Match History</Link>
               <Link href="/features" className={`transition-colors hover:text-white ${pathname === "/features" ? "text-accent" : "text-muted"}`}>Features</Link>
               <Link href="/support" className={`transition-colors hover:text-white ${pathname === "/support" ? "text-accent" : "text-muted"}`}>Support</Link>
               <Link href="/pricing" className={`transition-colors hover:text-white ${pathname === "/pricing" ? "text-accent" : "text-muted"}`}>Pricing</Link>
@@ -131,18 +128,32 @@ export function Header() {
                 </button>
                 
                 {dropdownOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-48 overflow-hidden rounded-xl border border-border bg-card shadow-xl z-50">
+                  <div className="absolute right-0 top-full mt-2 w-56 overflow-hidden rounded-xl bg-card shadow-2xl border border-border transition-opacity duration-200">
                     <Link
                       href="/profile"
                       onClick={() => setDropdownOpen(false)}
-                      className="block px-4 py-3 text-sm text-white transition-colors hover:bg-white/5"
+                      className="block px-4 py-3 text-sm text-white hover:bg-white/5 transition-colors"
                     >
                       Profile
                     </Link>
                     <Link
+                      href="/dashboard"
+                      onClick={() => setDropdownOpen(false)}
+                      className="block px-4 py-3 text-sm text-white hover:bg-white/5 transition-colors border-t border-border/50"
+                    >
+                      Dashboard
+                    </Link>
+                    <Link
+                      href="/leaderboard"
+                      onClick={() => setDropdownOpen(false)}
+                      className="block px-4 py-3 text-sm text-white hover:bg-white/5 transition-colors border-t border-border/50"
+                    >
+                      Leaderboard
+                    </Link>
+                    <Link
                       href="/match-history"
                       onClick={() => setDropdownOpen(false)}
-                      className="block px-4 py-3 text-sm text-white transition-colors hover:bg-white/5 border-t border-border/50"
+                      className="block px-4 py-3 text-sm text-white hover:bg-white/5 transition-colors border-t border-border/50"
                     >
                       Match History
                     </Link>
@@ -150,7 +161,7 @@ export function Header() {
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="block w-full px-4 py-3 text-left text-sm text-red-400 transition-colors hover:bg-white/5"
+                      className="block w-full px-4 py-3 text-left text-sm text-red-400 hover:bg-white/5 transition-colors"
                     >
                       Logout
                     </button>

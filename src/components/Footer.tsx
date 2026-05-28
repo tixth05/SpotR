@@ -13,7 +13,7 @@ export function Footer() {
               Never argue about OUT again.
             </p>
             <p className="mt-3 text-xs text-muted">
-              Made with  in India 
+              Made with ❤️ in India 
             </p>
           </div>
 
@@ -22,8 +22,12 @@ export function Footer() {
               Product
             </p>
             <ul className="space-y-2 text-sm text-muted">
-              <li>How it works</li>
-              <li>Features</li>
+              <li>
+                <Link href="/features" className="text-muted hover:text-white">Features</Link>
+              </li>
+              <li>
+                <Link href="/support" className="text-muted hover:text-white">Support</Link>
+              </li>
               <li>
                 <Link href="/pricing" className="text-muted hover:text-white">
                   Pricing
@@ -60,7 +64,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col gap-2 border-t border-border pt-6 text-xs text-muted sm:flex-row sm:justify-between">
-          <span>© 2025 SpotR. All rights reserved.</span>
+          <span>© 2026 SpotR. All rights reserved.</span>
           <span>Built for court players </span>
         </div>
       </div>

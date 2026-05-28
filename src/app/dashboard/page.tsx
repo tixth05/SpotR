@@ -253,30 +253,6 @@ export default function DashboardPage() {
         </Button>
       </section>
 
-      {/* 5. Recent Matches Section */}
-      <section className="space-y-4">
-        <h2 className="font-syne text-lg font-bold text-white">
-          Recent Matches
-        </h2>
-        {matchesLoading ? (
-          <div className="space-y-3">
-            {[1, 2].map((i) => (
-              <Skeleton key={i} className="h-24 rounded-2xl" />
-            ))}
-          </div>
-        ) : matches.length === 0 ? (
-          <div className="rounded-3xl border border-white/5 bg-card p-10 text-center">
-            <span className="text-4xl">👟</span>
-            <p className="mt-3 text-sm text-muted">No matches played yet. Host a room to start!</p>
-          </div>
-        ) : (
-          <ul className="space-y-3">
-            {matches.slice(0, 5).map((match) => (
-              <RecentMatchCard key={match.code} match={match} />
-            ))}
-          </ul>
-        )}
-      </section>
     </PageShell>
   );
 }

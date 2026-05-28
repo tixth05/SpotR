@@ -17,7 +17,7 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "SpotR — Never argue about OUT again",
+  title: "KatchOut - Play the sport. We handle the ARGUMENTS",
   description:
     "AI-powered line detection for pickleball, tennis, badminton, and padel.",
   manifest: "/manifest.json",
