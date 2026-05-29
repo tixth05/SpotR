@@ -55,6 +55,11 @@ export interface UserProfile {
   avatarUrl?: string;
   gender?: "Male" | "Female" | "Prefer not to say";
   plan?: "Free" | "Pro";
+  eloHistory?: {
+    elo: number;
+    date: string;
+    matchCode: string;
+  }[];
 }
 
 export interface UserRoomSummary {

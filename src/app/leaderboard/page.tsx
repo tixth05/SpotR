@@ -1,18 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { getFirebaseDatabase, isFirebaseConfigured } from "@/lib/firebase";
-import { ref, get, query, orderByChild, limitToLast } from "firebase/database";
+import { ref, get } from "firebase/database";
+import { database as db, isFirebaseConfigured } from "@/lib/firebase";
 import { sportEmoji } from "@/lib/users";
 
 interface Player {
   uid: string;
   name: string;
   city: string;
-  favouriteSport: string;
+  favouriteSport?: string;
   eloRating: number;
   matchesPlayed: number;
+  wins: number;
+  winRate: number;
 }
 
 export default function Leaderboard() {
@@ -21,26 +22,43 @@ export default function Leaderboard() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [matches, setMatches] = useState<any[]>([]);
   const [courts, setCourts] = useState<any[]>([]);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
   const fetchTopPlayers = async () => {
     if (!isFirebaseConfigured()) return;
     setLoading(true);
     try {
-      const db = getFirebaseDatabase();
-      const usersRef = query(ref(db, "users"), orderByChild("eloRating"), limitToLast(50));
-      const snap = await get(usersRef);
+      const snap = await get(ref(db, "users"));
+
       if (!snap.exists()) {
         setPlayers([]);
+        setLoading(false);
         return;
       }
-      const data = snap.val() as Record<string, Player>;
-      const list = Object.entries(data).map(([id, p]) => ({ ...p, uid: id }));
+
+      const data = snap.val() as Record<string, any>;
+      const list = Object.entries(data).map(([id, p]) => ({
+        uid: id,
+        name: p.name || "Anonymous",
+        city: p.city || "Unknown",
+        favouriteSport: p.favouriteSport,
+        eloRating: typeof p.eloRating === "number" ? p.eloRating : 1000,
+        matchesPlayed: p.matchesPlayed || 0,
+        wins: p.wins || 0,
+        winRate:
+          p.matchesPlayed > 0
+            ? Math.round((p.wins / p.matchesPlayed) * 100)
+            : 0,
+      }));
+
       list.sort((a, b) => b.eloRating - a.eloRating);
       setPlayers(list);
-    } catch {
-      setError("Failed to load players");
-    } finally {
+      setError(null);
+      setLoading(false);
+    } catch (err) {
+      console.error("Leaderboard error:", err);
+      setPlayers([]);
+      setError(null);
       setLoading(false);
     }
   };
@@ -49,7 +67,6 @@ export default function Leaderboard() {
     if (!isFirebaseConfigured()) return;
     setLoading(true);
     try {
-      const db = getFirebaseDatabase();
       const snap = await get(ref(db, "matches"));
       if (!snap.exists()) {
         setMatches([]);
@@ -64,7 +81,10 @@ export default function Leaderboard() {
         const host = m.hostUid;
         byHost[host] = (byHost[host] || 0) + 1;
       });
-      const list = Object.entries(byHost).map(([uid, count]) => ({ uid, count }));
+      const list = Object.entries(byHost).map(([uid, count]) => ({
+        uid,
+        count,
+      }));
       list.sort((a, b) => b.count - a.count);
       setMatches(list);
     } catch {
@@ -78,14 +98,16 @@ export default function Leaderboard() {
     if (!isFirebaseConfigured()) return;
     setLoading(true);
     try {
-      const db = getFirebaseDatabase();
       const snap = await get(ref(db, "matches"));
       if (!snap.exists()) {
         setCourts([]);
         return;
       }
       const all = snap.val() as Record<string, any>;
-      const byCourt: Record<string, { count: number; sportMap: Record<string, number> }> = {};
+      const byCourt: Record<
+        string,
+        { count: number; sportMap: Record<string, number> }
+      > = {};
       Object.values(all).forEach((m) => {
         const court = m.courtName || "Unknown";
         if (!byCourt[court]) {
@@ -93,10 +115,13 @@ export default function Leaderboard() {
         }
         byCourt[court].count++;
         const sport = m.sport as string;
-        byCourt[court].sportMap[sport] = (byCourt[court].sportMap[sport] || 0) + 1;
+        byCourt[court].sportMap[sport] =
+          (byCourt[court].sportMap[sport] || 0) + 1;
       });
       const list = Object.entries(byCourt).map(([court, info]) => {
-        const mostSport = Object.entries(info.sportMap).sort((a, b) => b[1] - a[1])[0][0];
+        const mostSport = Object.entries(info.sportMap).sort(
+          (a, b) => b[1] - a[1]
+        )[0][0];
         return { court, count: info.count, sport: mostSport };
       });
       list.sort((a, b) => b.count - a.count);
@@ -117,7 +142,7 @@ export default function Leaderboard() {
   return (
     <div className="mx-auto max-w-4xl p-4">
       <h1 className="mb-4 text-2xl font-bold text-white">Leaderboard</h1>
-      <div className="flex space-x-4 mb-6">
+      <div className="mb-6 flex space-x-4">
         <button
           className={`px-4 py-2 ${tab === "players" ? "bg-accent text-navy" : "bg-card text-white"}`}
           onClick={() => setTab("players")}
@@ -143,7 +168,12 @@ export default function Leaderboard() {
       {tab === "players" && (
         <div>
           {players.length === 0 && !loading ? (
-            <p className="text-muted">No players yet — start playing to see rankings!</p>
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-card p-10 text-center">
+              <span className="text-5xl">🏆</span>
+              <p className="mt-4 text-lg text-muted">
+                No players yet. Be the first on the leaderboard! 🏆
+              </p>
+            </div>
           ) : (
             <table className="w-full table-auto border-collapse">
               <thead>
@@ -164,19 +194,29 @@ export default function Leaderboard() {
                       idx === 0
                         ? "bg-green-900/30"
                         : idx === 1
-                        ? "bg-green-800/20"
-                        : idx === 2
-                        ? "bg-green-700/20"
-                        : ""
+                          ? "bg-green-800/20"
+                          : idx === 2
+                            ? "bg-green-700/20"
+                            : ""
                     }
                   >
                     <td className="p-2">
-                      {idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : idx + 1}
+                      {idx === 0
+                        ? "🥇"
+                        : idx === 1
+                          ? "🥈"
+                          : idx === 2
+                            ? "🥉"
+                            : idx + 1}
                     </td>
                     <td className="p-2 text-white">{p.name}</td>
                     <td className="p-2 text-white">{p.city}</td>
-                    <td className="p-2 text-white">{p.favouriteSport}</td>
-                    <td className="p-2 font-bold text-green-400">{p.eloRating}</td>
+                    <td className="p-2 text-white">
+                      {p.favouriteSport || "Any"}
+                    </td>
+                    <td className="p-2 font-bold text-green-400">
+                      {p.eloRating}
+                    </td>
                     <td className="p-2 text-white">{p.matchesPlayed}</td>
                   </tr>
                 ))}
@@ -201,8 +241,19 @@ export default function Leaderboard() {
               </thead>
               <tbody>
                 {matches.map((m, idx) => (
-                  <tr key={m.uid} className={idx === 0 ? "bg-green-900/30" : ""}>
-                    <td className="p-2">{idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : idx + 1}</td>
+                  <tr
+                    key={m.uid}
+                    className={idx === 0 ? "bg-green-900/30" : ""}
+                  >
+                    <td className="p-2">
+                      {idx === 0
+                        ? "🥇"
+                        : idx === 1
+                          ? "🥈"
+                          : idx === 2
+                            ? "🥉"
+                            : idx + 1}
+                    </td>
                     <td className="p-2 text-white">{m.uid}</td>
                     <td className="p-2 text-white">{m.count}</td>
                   </tr>
@@ -216,7 +267,9 @@ export default function Leaderboard() {
       {tab === "courts" && (
         <div>
           {courts.length === 0 && !loading ? (
-            <p className="text-muted">No courts yet — start playing to see your court here!</p>
+            <p className="text-muted">
+              No courts yet. Start playing to see your court here!
+            </p>
           ) : (
             <table className="w-full table-auto border-collapse">
               <thead>
@@ -229,8 +282,19 @@ export default function Leaderboard() {
               </thead>
               <tbody>
                 {courts.map((c, idx) => (
-                  <tr key={c.court} className={idx === 0 ? "bg-green-900/30" : ""}>
-                    <td className="p-2">{idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : idx + 1}</td>
+                  <tr
+                    key={c.court}
+                    className={idx === 0 ? "bg-green-900/30" : ""}
+                  >
+                    <td className="p-2">
+                      {idx === 0
+                        ? "🥇"
+                        : idx === 1
+                          ? "🥈"
+                          : idx === 2
+                            ? "🥉"
+                            : idx + 1}
+                    </td>
                     <td className="p-2 text-white">{c.court}</td>
                     <td className="p-2 text-white">{sportEmoji(c.sport as any)}</td>
                     <td className="p-2 text-white">{c.count}</td>

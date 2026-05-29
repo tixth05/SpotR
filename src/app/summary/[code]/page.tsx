@@ -1,6 +1,6 @@
 import { SummaryScreen } from "@/components/summary/SummaryScreen";
 
-export default async function SummaryPage({
+async function SummaryPage({
   params,
 }: {
   params: Promise<{ code: string }>;
@@ -8,3 +8,5 @@ export default async function SummaryPage({
   const { code } = await params;
   return <SummaryScreen code={code} />;
 }
+
+export default SummaryPage;

@@ -130,6 +130,11 @@ export async function endMatch(code: string): Promise<void> {
             matchesPlayed?: number;
             wins?: number;
             eloRating?: number;
+            eloHistory?: {
+              elo: number;
+              date: string;
+              matchCode: string;
+            }[];
           })
         : {};
       const previousMatches = userData.matchesPlayed ?? 0;
@@ -157,6 +162,19 @@ export async function endMatch(code: string): Promise<void> {
         winRate,
         eloRating,
       });
+
+      const rawEloHistory = userData.eloHistory ?? [];
+      const eloHistory = Array.isArray(rawEloHistory)
+        ? rawEloHistory.filter(Boolean)
+        : Object.values(rawEloHistory);
+      await set(ref(db, `users/${room.hostUid}/eloHistory`), [
+        ...eloHistory,
+        {
+          elo: eloRating,
+          date: new Date().toISOString(),
+          matchCode: code,
+        },
+      ]);
     }
   }
 

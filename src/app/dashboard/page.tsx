@@ -19,7 +19,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/useToast";
 import { getFirebaseDatabase, isFirebaseConfigured } from "@/lib/firebase";
 import { getGreeting, getMatchResult, sportEmoji } from "@/lib/users";
-import { getUserCompletedMatches } from "@/lib/rooms";
 import { sportLabel, type CompletedMatch, type UserProfile } from "@/lib/types";
 
 export default function DashboardPage() {
@@ -28,8 +27,6 @@ export default function DashboardPage() {
   const { user, profile, loading, isGuest, isAuthenticated } = useAuth();
   
   const [liveProfile, setLiveProfile] = useState<UserProfile | null>(profile);
-  const [matches, setMatches] = useState<CompletedMatch[]>([]);
-  const [matchesLoading, setMatchesLoading] = useState(true);
   const [mounted, setMounted] = useState(false);
   const redirectedRef = useRef(false);
 
@@ -64,64 +61,16 @@ export default function DashboardPage() {
     });
   }, [user]);
 
-  // Load matches
-  useEffect(() => {
-    if (!user) {
-      setMatchesLoading(false);
-      return;
-    }
-
-    getUserCompletedMatches(user.uid).then((completedMatches) => {
-      setMatches(completedMatches);
-      setMatchesLoading(false);
-    });
-  }, [user]);
-
   const firstName =
     liveProfile?.name?.split(" ")[0] ?? user?.email?.split("@")[0] ?? "Player";
   const winRate = liveProfile?.winRate ?? 0;
   const profileLoading = !liveProfile && Boolean(user);
 
-  // Calculate ELO history chronologically
-  const getEloHistoryData = () => {
-    if (matches.length === 0) return [];
-    
-    // Sort matches ascending (oldest first) to simulate ELO forward in time
-    const chronologicalMatches = [...matches].sort((a, b) => a.endedAt - b.endedAt);
-    
-    let currentElo = 1000;
-    const history = [{
-      name: "Start",
-      ELO: 1000
-    }];
-
-    chronologicalMatches.forEach((match) => {
-      const teamAWon = match.scoreA > match.scoreB;
-      const teamBWon = match.scoreB > match.scoreA;
-      
-      // Host is always Team A
-      if (teamAWon) {
-        currentElo += 25;
-      } else if (teamBWon) {
-        currentElo = Math.max(0, currentElo - 20);
-      }
-      
-      const dateStr = new Date(match.endedAt).toLocaleDateString("en-IN", {
-        month: "short",
-        day: "numeric",
-      });
-
-      history.push({
-        name: dateStr,
-        ELO: currentElo
-      });
-    });
-
-    // Return the last 10 points
-    return history.slice(-10);
-  };
-
-  const eloChartData = getEloHistoryData();
+  const eloChartData =
+    liveProfile?.eloHistory?.map((point, index) => ({
+      match: index + 1,
+      ELO: point.elo,
+    })) ?? [];
 
   if (loading || !isAuthenticated) {
     return (
@@ -185,7 +134,7 @@ export default function DashboardPage() {
         <h2 className="font-syne text-lg font-bold text-white mb-6">
           ELO Rating History
         </h2>
-        {mounted && matches.length >= 2 ? (
+        {mounted && eloChartData.length >= 2 ? (
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={eloChartData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
@@ -197,7 +146,7 @@ export default function DashboardPage() {
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1E2A3A" vertical={false} />
                 <XAxis 
-                  dataKey="name" 
+                  dataKey="match"
                   stroke="#8B95A8" 
                   fontSize={11}
                   tickLine={false}
@@ -237,7 +186,7 @@ export default function DashboardPage() {
           <div className="flex h-56 flex-col items-center justify-center rounded-2xl bg-navy/40 p-6 text-center border border-dashed border-white/5">
             <span className="text-3xl mb-3">📈</span>
             <p className="text-sm font-semibold text-muted max-w-sm leading-relaxed">
-              Play at least 2 matches to see your ELO trend and rating progression!
+              Play more matches to see your ELO trend
             </p>
           </div>
         )}

@@ -81,7 +81,7 @@ export function Header() {
           {loggedIn && !loading && (
             <nav className="hidden md:flex items-center gap-6 text-sm font-semibold">
               <Link href="/features" className={`transition-colors hover:text-white ${pathname === "/features" ? "text-accent" : "text-muted"}`}>Features</Link>
-              <Link href="/support" className={`transition-colors hover:text-white ${pathname === "/support" ? "text-accent" : "text-muted"}`}>Support</Link>
+              <Link href="/support#contact" className={`transition-colors hover:text-white ${pathname === "/support" ? "text-accent" : "text-muted"}`}>Support</Link>
               <Link href="/pricing" className={`transition-colors hover:text-white ${pathname === "/pricing" ? "text-accent" : "text-muted"}`}>Pricing</Link>
             </nav>
           )}
@@ -271,7 +271,7 @@ export function Header() {
                     Profile
                   </Link>
                   <Link
-                    href="/support"
+                    href="/support#contact"
                     className="block text-base font-semibold text-white transition-colors hover:text-accent"
                   >
                     Support

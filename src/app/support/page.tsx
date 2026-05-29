@@ -13,7 +13,7 @@ function Accordion({ items }: { items: { question: string; answer: string }[] })
   return (
     <div className="space-y-2">
       {items.map((item, idx) => (
-        <div key={idx} className="border border-[#00FF87]/30 rounded-xl bg-card shadow-[0_0_8px_#00FF87]">
+        <div key={idx} className="border border-white/10 rounded-xl ">
           <button
             onClick={() => setOpenIndex(openIndex === idx ? null : idx)}
             className="w-full px-4 py-3 text-left flex justify-between items-center text-white"
@@ -99,13 +99,13 @@ export default function SupportPage() {
       </section>
 
       {/* FAQ Accordion */}
-      <section className="bg-card p-6 rounded-2xl">
+      <section id="faq" className="bg-card p-6 rounded-2xl">
         <h2 className="text-2xl font-semibold mb-4 text-white">Frequently Asked Questions</h2>
         <Accordion items={faqItems} />
       </section>
 
       {/* Contact Form */}
-      <section className="bg-card p-6 rounded-2xl shadow-lg">
+      <section id="contact" className="bg-card p-6 rounded-2xl shadow-lg">
         <h2 className="text-2xl font-semibold mb-4 text-white">Contact Us</h2>
         <form onSubmit={handleSubmit} className="grid gap-4">
           <TextInput
@@ -127,7 +127,7 @@ export default function SupportPage() {
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             rows={4}
-            className="input resize-none"
+            className="input resize-none w-full bg-transparent border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
           />
           <button
             type="submit"

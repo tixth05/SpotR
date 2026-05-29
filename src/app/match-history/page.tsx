@@ -1,10 +1,7 @@
-// src/app/match-history/page.tsx
-"use client";
-
-// src/app/match-history/page.tsx
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/useToast";
 import { getUserCompletedMatches } from "@/lib/rooms";
@@ -13,6 +10,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import type { CompletedMatch } from "@/lib/types";
 
 export default function MatchHistoryPage() {
+  const router = useRouter();
   const { user } = useAuth();
   const { showToast } = useToast();
   const [matches, setMatches] = useState<CompletedMatch[]>([]);
@@ -57,7 +55,16 @@ export default function MatchHistoryPage() {
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-4 bg-navy min-h-screen">
       {matches.map((match, idx) => (
-        <RecentMatchCard key={idx} match={match} />
+        <div
+          key={match.code || idx}
+          onClick={() => router.push(`/summary/${match.code}`)}
+          className="cursor-pointer rounded-xl border border-transparent transition-colors hover:border-[rgba(0,255,135,0.4)]"
+        >
+          <RecentMatchCard match={match} />
+          <p className="mt-2 text-right text-sm font-semibold text-accent">
+            View details →
+          </p>
+        </div>
       ))}
     </div>
   );
