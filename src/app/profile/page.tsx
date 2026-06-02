@@ -280,7 +280,7 @@ export default function ProfilePage() {
     <PageShell maxWidth="max-w-2xl" centered={false} className="py-8 space-y-8">
       {/* Title */}
       <div className="text-center space-y-1">
-        <h1 className="font-syne text-[32px] font-bold text-white">My Profile</h1>
+        <h1 className="font-heading text-[32px] font-bold text-white">My Profile</h1>
         <p className="text-sm text-muted">Manage your personal settings and verification status</p>
       </div>
 
@@ -301,7 +301,7 @@ export default function ProfilePage() {
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-card font-syne text-3xl font-bold text-accent uppercase">
+            <div className="flex h-full w-full items-center justify-center bg-card font-heading text-3xl font-bold text-accent uppercase">
               {avatarChar}
             </div>
           )}

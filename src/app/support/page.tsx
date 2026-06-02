@@ -91,7 +91,7 @@ export default function SupportPage() {
   };
 
   return (
-    <main className="max-w-4xl mx-auto p-6 space-y-12">
+    <main id="sfaq" className="max-w-4xl mx-auto p-6 space-y-12">
       {/* Hero */}
       <section className="text-center space-y-4">
         <h1 className="text-4xl font-bold text-white">How can we help?</h1>

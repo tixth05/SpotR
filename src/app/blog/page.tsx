@@ -5,7 +5,7 @@ export default function BlogPage() {
     <main className="min-h-screen bg-navy px-4 py-24 text-white">
       <section className="mx-auto max-w-5xl">
         <div className="text-center">
-          <h1 className="font-syne text-4xl font-extrabold md:text-6xl">
+          <h1 className="font-heading text-4xl font-extrabold md:text-6xl">
             SpotR Blog
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">
@@ -18,7 +18,7 @@ export default function BlogPage() {
             <span>May 2025</span>
             <span>4 min read</span>
           </div>
-          <h2 className="mt-4 font-syne text-2xl font-bold text-white md:text-3xl">
+          <h2 className="mt-4 font-heading text-2xl font-bold text-white md:text-3xl">
             Why recreational sports need better line calling
           </h2>
           <p className="mt-4 text-base leading-7 text-muted">

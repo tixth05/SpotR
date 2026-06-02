@@ -46,7 +46,7 @@ export default function BlogPostPage() {
           <p className="text-sm font-semibold uppercase tracking-wider text-muted">
             May 2025 · 4 min read
           </p>
-          <h1 className="mt-4 font-syne text-4xl font-extrabold leading-tight text-white md:text-5xl">
+          <h1 className="mt-4 font-heading text-4xl font-extrabold leading-tight text-white md:text-5xl">
             Why recreational sports need better line calling
           </h1>
         </header>
@@ -54,7 +54,7 @@ export default function BlogPostPage() {
         <div className="mt-12 space-y-12 text-[17px] leading-[1.8] text-muted">
           {sections.map((section) => (
             <section key={section.heading}>
-              <h2 className="font-syne text-2xl font-bold text-white">
+              <h2 className="font-heading text-2xl font-bold text-white">
                 {section.heading}
               </h2>
               <div className="mt-5 space-y-5">

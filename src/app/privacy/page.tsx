@@ -3,14 +3,14 @@ import Link from "next/link";
 export default function PrivacyPage() {
   return (
     <article className="mx-auto max-w-[720px] px-4 py-12">
-      <h1 className="font-syne mb-2 text-4xl font-bold text-white">
+      <h1 className="font-heading mb-2 text-4xl font-bold text-white">
         Privacy Policy
       </h1>
       <p className="mb-10 text-sm text-muted">Last updated: May 2025</p>
 
       <div className="prose prose-invert max-w-none space-y-8 leading-relaxed text-white/90">
         <section>
-          <h2 className="font-syne mb-3 text-2xl font-bold text-white">
+          <h2 className="font-heading mb-3 text-2xl font-bold text-white">
             1. Introduction
           </h2>
           <p className="text-muted">
@@ -22,7 +22,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-syne mb-3 text-2xl font-bold text-white">
+          <h2 className="font-heading mb-3 text-2xl font-bold text-white">
             2. What We Collect
           </h2>
           <p className="mb-3 text-muted">When you create an account, we collect:</p>
@@ -41,7 +41,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-syne mb-3 text-2xl font-bold text-white">
+          <h2 className="font-heading mb-3 text-2xl font-bold text-white">
             3. How We Use Your Information
           </h2>
           <ul className="list-disc space-y-2 pl-6 text-muted">
@@ -57,7 +57,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-syne mb-3 text-2xl font-bold text-white">
+          <h2 className="font-heading mb-3 text-2xl font-bold text-white">
             4. Firebase &amp; Google Services
           </h2>
           <p className="text-muted">
@@ -78,7 +78,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-syne mb-3 text-2xl font-bold text-white">
+          <h2 className="font-heading mb-3 text-2xl font-bold text-white">
             5. Data Retention
           </h2>
           <p className="text-muted">
@@ -93,7 +93,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-syne mb-3 text-2xl font-bold text-white">
+          <h2 className="font-heading mb-3 text-2xl font-bold text-white">
             6. Cookies &amp; Local Storage
           </h2>
           <p className="text-muted">
@@ -105,7 +105,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-syne mb-3 text-2xl font-bold text-white">
+          <h2 className="font-heading mb-3 text-2xl font-bold text-white">
             7. Your Rights
           </h2>
           <p className="text-muted">
@@ -119,7 +119,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-syne mb-3 text-2xl font-bold text-white">
+          <h2 className="font-heading mb-3 text-2xl font-bold text-white">
             8. Contact Us
           </h2>
           <p className="text-muted">

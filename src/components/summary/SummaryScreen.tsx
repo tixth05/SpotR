@@ -52,7 +52,7 @@ export function SummaryScreen({ code }: { code: string }) {
   if (!match) {
     return (
       <PageShell className="flex flex-col items-center justify-center px-5 text-center">
-        <h1 className="font-syne text-3xl font-bold text-white">
+        <h1 className="font-heading text-3xl font-bold text-white">
           Match not found
         </h1>
         <Button href="/match-history" className="mt-6">
@@ -78,7 +78,7 @@ export function SummaryScreen({ code }: { code: string }) {
   return (
     <PageShell maxWidth="max-w-3xl" className="px-5 py-8 space-y-8">
       <header className="rounded-3xl border border-border bg-card p-6 text-center">
-        <p className="font-syne text-xl font-bold text-white">
+        <p className="font-heading text-xl font-bold text-white">
           {sportLabel(match.sport)}
         </p>
         <p className="mt-2 text-sm text-muted">
@@ -113,7 +113,7 @@ export function SummaryScreen({ code }: { code: string }) {
       </section>
 
       <section className="rounded-3xl border border-border bg-card p-6">
-        <h2 className="font-syne text-xl font-bold text-white">Players</h2>
+        <h2 className="font-heading text-xl font-bold text-white">Players</h2>
         <div className="mt-4 space-y-3">
           {(match.players ?? []).map((player, index) => {
             const isHost = Boolean(match.hostUid) && index === 0;
@@ -138,7 +138,7 @@ export function SummaryScreen({ code }: { code: string }) {
       </section>
 
       <section className="rounded-3xl border border-border bg-card p-6">
-        <h2 className="font-syne text-xl font-bold text-white">Match Events</h2>
+        <h2 className="font-heading text-xl font-bold text-white">Match Events</h2>
         {outEvents.length === 0 ? (
           <p className="mt-4 text-muted">No OUT calls recorded in this match</p>
         ) : (
@@ -159,7 +159,7 @@ export function SummaryScreen({ code }: { code: string }) {
       </section>
 
       <section className="rounded-3xl border border-border bg-card p-6">
-        <h2 className="font-syne text-xl font-bold text-white">Court</h2>
+        <h2 className="font-heading text-xl font-bold text-white">Court</h2>
         <p className="mt-4 text-white">
           📍 {match.courtName || "Court not specified"}
         </p>

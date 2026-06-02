@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,6 +6,7 @@
   --navy: #0a0f1e;
   --accent: #00ff87;
   --card: #141b2d;
+  --color-muted: #9BA8C0;
 }
 
 html,
@@ -17,15 +16,26 @@ body {
 }
 
 body {
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
   background-color: #0A0F1E;
-  color: #ffffff;
+  color: #FFFFFF;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1, h2, h3, h4, .font-heading {
-  font-family: 'Syne', sans-serif;
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+}
+
+p {
+  line-height: 1.7;
+  color: #9BA8C0;
 }
 
 @layer utilities {

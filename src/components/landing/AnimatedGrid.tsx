@@ -18,7 +18,7 @@ export function AnimatedGrid() {
       "aria-hidden": true,
     },
     createElement(D, {
-      className: "absolute inset-0 opacity-[0.12] animate-grid-move",
+      className: "absolute inset-0 opacity-[0.07] animate-grid-move",
       style: gridStyle,
     }),
     createElement(D, {

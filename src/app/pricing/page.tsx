@@ -7,7 +7,7 @@ export default function PricingPage() {
   return (
     <PageShell maxWidth="max-w-5xl" centered={true} className="py-8">
       <div className="text-center space-y-4 mb-12">
-        <h1 className="font-syne text-[36px] md:text-[44px] font-bold text-white leading-tight">
+        <h1 className="font-heading text-[36px] md:text-[44px] font-bold text-white leading-tight">
           Simple, transparent pricing
         </h1>
         <p className="text-muted text-base max-w-xl mx-auto">
@@ -20,11 +20,11 @@ export default function PricingPage() {
         <div className="relative flex flex-col justify-between rounded-3xl border border-white/5 bg-card p-8 transition-all duration-300 hover:border-white/10 hover:shadow-xl hover:shadow-black/20">
           <div className="space-y-6">
             <div>
-              <h3 className="font-syne text-xl font-bold text-white">FREE</h3>
+              <h3 className="font-heading text-xl font-bold text-white">FREE</h3>
               <p className="mt-1 text-xs text-muted">For casual weekend players</p>
             </div>
             <div className="flex items-baseline gap-1">
-              <span className="font-syne text-4xl font-bold text-white">₹0</span>
+              <span className="font-heading text-4xl font-bold text-white">₹0</span>
               <span className="text-sm text-muted">/ forever</span>
             </div>
             <div className="h-px bg-border/50" />
@@ -54,12 +54,12 @@ export default function PricingPage() {
         <div className="relative flex flex-col justify-between rounded-3xl border border-white/5 bg-card p-8 transition-all duration-300 hover:border-white/10 hover:shadow-xl hover:shadow-black/20">
           <div className="space-y-6">
             <div>
-              <h3 className="font-syne text-xl font-bold text-white">PACK</h3>
+              <h3 className="font-heading text-xl font-bold text-white">PACK</h3>
               <p className="mt-1 text-xs text-muted">For regular court players</p>
             </div>
             <div className="space-y-1">
               <div className="flex items-baseline gap-1">
-                <span className="font-syne text-4xl font-bold text-white">₹49</span>
+                <span className="font-heading text-4xl font-bold text-white">₹49</span>
                 <span className="text-sm text-muted">/ match</span>
               </div>
               <p className="text-xs text-accent font-mono">Buy 10 matches: ₹399 · Buy 20 matches: ₹699</p>
@@ -97,13 +97,13 @@ export default function PricingPage() {
           </div>
           <div className="space-y-6">
             <div>
-              <h3 className="font-syne text-xl font-bold text-white flex items-center gap-2">
+              <h3 className="font-heading text-xl font-bold text-white flex items-center gap-2">
                 PRO 
               </h3>
               <p className="mt-1 text-xs text-muted">For hardcore tournament players</p>
             </div>
             <div className="flex items-baseline gap-1">
-              <span className="font-syne text-4xl font-bold text-white">₹149</span>
+              <span className="font-heading text-4xl font-bold text-white">₹149</span>
               <span className="text-sm text-muted">/ month</span>
             </div>
             <div className="h-px bg-border/50" />

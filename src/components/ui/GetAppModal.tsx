@@ -64,7 +64,7 @@ export function GetAppModal({ isOpen, onClose }: GetAppModalProps) {
         {success ? (
           <div className="text-center space-y-4 py-4">
             <div className="text-5xl">🚀</div>
-            <h2 className="font-syne text-2xl font-bold text-white">
+            <h2 className="font-heading text-2xl font-bold text-white">
               You're on the list!
             </h2>
             <p className="text-sm text-muted">
@@ -82,7 +82,7 @@ export function GetAppModal({ isOpen, onClose }: GetAppModalProps) {
               <span className="inline-block rounded-full bg-orange-500/10 px-3 py-1 text-xs font-semibold text-orange-400">
                 COMING SOON
               </span>
-              <h2 className="mt-4 font-syne text-[28px] font-bold text-white leading-tight">
+              <h2 className="mt-4 font-heading text-[28px] font-bold text-white leading-tight">
                 SpotR App
               </h2>
               <p className="mt-2 text-sm text-accent font-semibold uppercase tracking-wider">

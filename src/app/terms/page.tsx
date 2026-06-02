@@ -3,14 +3,14 @@ import Link from "next/link";
 export default function TermsPage() {
   return (
     <article className="mx-auto max-w-[720px] px-4 py-12">
-      <h1 className="font-syne mb-2 text-4xl font-bold text-white">
+      <h1 className="font-heading mb-2 text-4xl font-bold text-white">
         Terms &amp; Conditions
       </h1>
       <p className="mb-10 text-sm text-muted">Last updated: May 2025</p>
 
       <div className="prose prose-invert max-w-none space-y-8 leading-relaxed text-white/90">
         <section>
-          <h2 className="font-syne mb-3 text-2xl font-bold text-white">
+          <h2 className="font-heading mb-3 text-2xl font-bold text-white">
             1. Acceptance of Terms
           </h2>
           <p className="text-muted">
@@ -22,7 +22,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="font-syne mb-3 text-2xl font-bold text-white">
+          <h2 className="font-heading mb-3 text-2xl font-bold text-white">
             2. Description of Service
           </h2>
           <p className="text-muted">
@@ -35,7 +35,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="font-syne mb-3 text-2xl font-bold text-white">
+          <h2 className="font-heading mb-3 text-2xl font-bold text-white">
             3. User Accounts
           </h2>
           <p className="text-muted">
@@ -50,7 +50,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="font-syne mb-3 text-2xl font-bold text-white">
+          <h2 className="font-heading mb-3 text-2xl font-bold text-white">
             4. Acceptable Use
           </h2>
           <p className="mb-3 text-muted">You agree not to:</p>
@@ -68,7 +68,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="font-syne mb-3 text-2xl font-bold text-white">
+          <h2 className="font-heading mb-3 text-2xl font-bold text-white">
             5. Accuracy of Line Calls
           </h2>
           <p className="text-muted">
@@ -80,7 +80,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="font-syne mb-3 text-2xl font-bold text-white">
+          <h2 className="font-heading mb-3 text-2xl font-bold text-white">
             6. Limitation of Liability
           </h2>
           <p className="text-muted">
@@ -93,7 +93,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="font-syne mb-3 text-2xl font-bold text-white">
+          <h2 className="font-heading mb-3 text-2xl font-bold text-white">
             7. Intellectual Property
           </h2>
           <p className="text-muted">
@@ -104,7 +104,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="font-syne mb-3 text-2xl font-bold text-white">
+          <h2 className="font-heading mb-3 text-2xl font-bold text-white">
             8. Governing Law
           </h2>
           <p className="text-muted">
@@ -114,7 +114,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="font-syne mb-3 text-2xl font-bold text-white">
+          <h2 className="font-heading mb-3 text-2xl font-bold text-white">
             9. Contact
           </h2>
           <p className="text-muted">

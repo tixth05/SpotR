@@ -95,7 +95,7 @@ export default function DashboardPage() {
     <PageShell maxWidth="max-w-4xl" centered={false} className="py-8 space-y-8">
       {/* 1. Greeting Section */}
       <section className="text-center md:text-left space-y-1">
-        <h1 className="font-syne text-[32px] md:text-[38px] font-bold text-white leading-tight">
+        <h1 className="font-heading text-[32px] md:text-[38px] font-bold text-white leading-tight">
           {getGreeting()}, {firstName}!
         </h1>
         <p className="text-sm text-muted">Ready for your next court battle?</p>
@@ -131,7 +131,7 @@ export default function DashboardPage() {
 
       {/* 3. ELO History Graph Card */}
       <section className="rounded-3xl border border-white/5 bg-card p-6 shadow-xl">
-        <h2 className="font-syne text-lg font-bold text-white mb-6">
+        <h2 className="font-heading text-lg font-bold text-white mb-6">
           ELO Rating History
         </h2>
         {mounted && eloChartData.length >= 2 ? (
@@ -147,13 +147,13 @@ export default function DashboardPage() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#1E2A3A" vertical={false} />
                 <XAxis 
                   dataKey="match"
-                  stroke="#8B95A8" 
+                  stroke="#9BA8C0" 
                   fontSize={11}
                   tickLine={false}
                   axisLine={false}
                 />
                 <YAxis 
-                  stroke="#8B95A8" 
+                  stroke="#9BA8C0" 
                   fontSize={11}
                   tickLine={false}
                   axisLine={false}
@@ -166,10 +166,10 @@ export default function DashboardPage() {
                     borderRadius: "12px",
                     color: "#fff",
                     fontSize: "12px",
-                    fontFamily: "var(--font-syne), sans-serif",
+                    fontFamily: "var(--font-heading), sans-serif",
                   }}
                   itemStyle={{ color: "#00FF87" }}
-                  labelStyle={{ color: "#8B95A8" }}
+                  labelStyle={{ color: "#9BA8C0" }}
                 />
                 <Line
                   type="monotone"

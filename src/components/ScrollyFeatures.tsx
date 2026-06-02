@@ -122,7 +122,7 @@ function PhoneVisual({ type }: { type: string }) {
           }}
         >
           <div style={{ textAlign: "center" }}>
-            <div style={{ color: "#8892A4", fontSize: 10 }}>Team A</div>
+            <div style={{ color: "#9BA8C0", fontSize: 10 }}>Team A</div>
 
             <div
               style={{
@@ -136,10 +136,10 @@ function PhoneVisual({ type }: { type: string }) {
             </div>
           </div>
 
-          <div style={{ color: "#8892A4", fontSize: 20 }}>-</div>
+          <div style={{ color: "#9BA8C0", fontSize: 20 }}>-</div>
 
           <div style={{ textAlign: "center" }}>
-            <div style={{ color: "#8892A4", fontSize: 10 }}>Team B</div>
+            <div style={{ color: "#9BA8C0", fontSize: 10 }}>Team B</div>
 
             <div
               style={{
@@ -211,7 +211,7 @@ function PhoneVisual({ type }: { type: string }) {
 
             <div
               style={{
-                color: "#8892A4",
+                color: "#9BA8C0",
                 fontSize: 10,
                 marginTop: 4,
               }}
@@ -236,7 +236,7 @@ function PhoneVisual({ type }: { type: string }) {
 
             <div
               style={{
-                color: "#8892A4",
+                color: "#9BA8C0",
                 fontSize: 10,
                 marginTop: 4,
               }}
@@ -248,7 +248,7 @@ function PhoneVisual({ type }: { type: string }) {
 
         <div
           style={{
-            color: "#8892A4",
+            color: "#9BA8C0",
             fontSize: 10,
             marginTop: 16,
           }}
@@ -307,7 +307,7 @@ function PhoneVisual({ type }: { type: string }) {
 
                 <div
                   style={{
-                    color: "#8892A4",
+                    color: "#9BA8C0",
                     fontSize: 9,
                   }}
                 >
@@ -360,7 +360,7 @@ function PhoneVisual({ type }: { type: string }) {
 
         <div
           style={{
-            color: "#8892A4",
+            color: "#9BA8C0",
             fontSize: 10,
             textTransform: "uppercase",
             letterSpacing: 2,
@@ -464,7 +464,7 @@ function PhoneVisual({ type }: { type: string }) {
 
             <div
               style={{
-                color: p.name === "You" ? "#00FF87" : "#8892A4",
+                color: p.name === "You" ? "#00FF87" : "#9BA8C0",
                 fontSize: 11,
               }}
             >
@@ -480,7 +480,7 @@ function PhoneVisual({ type }: { type: string }) {
       <div style={{ textAlign: "center" }}>
         <div
           style={{
-            color: "#8892A4",
+            color: "#9BA8C0",
             fontSize: 10,
             textTransform: "uppercase",
             letterSpacing: 2,
@@ -592,6 +592,7 @@ export default function ScrollyFeatures() {
   }, []);
 
   useEffect(() => {
+    if (window.innerWidth > 768) return;
     const el = carouselRef.current;
     if (!el) return;
     let idx = 0;
@@ -750,7 +751,7 @@ export default function ScrollyFeatures() {
                   <p
                     style={{
                       fontSize: 15,
-                      color: "#8892A4",
+                      color: "#9BA8C0",
                       lineHeight: 1.75,
                       margin: 0,
                     }}
@@ -912,7 +913,7 @@ export default function ScrollyFeatures() {
 
                 <p
                   style={{
-                    color: "#8892A4",
+                    color: "#9BA8C0",
                     fontSize: 13,
                     textAlign: "center",
                     lineHeight: 1.6,

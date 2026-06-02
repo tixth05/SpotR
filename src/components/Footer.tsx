@@ -5,7 +5,7 @@ const footerColumns = [
     title: "Product",
     links: [
       { label: "Features", href: "/features" },
-      { label: "FAQs", href: "/support#faq" },
+      { label: "FAQs", href: "/support#sfaq" },
       { label: "Pricing", href: "/pricing" },
     ],
   },
@@ -36,7 +36,7 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-4">
         <div className="grid gap-10 md:grid-cols-[1.2fr_repeat(3,1fr)]">
           <div>
-            <p className="font-syne text-xl font-bold text-white">SpotR</p>
+            <p className="font-heading text-xl font-bold text-white">SpotR</p>
             <p className="mt-2 max-w-xs text-sm italic text-muted">
               Play the Sport. We handle the ARGUMENTS.
             </p>

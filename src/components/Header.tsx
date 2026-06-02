@@ -72,7 +72,7 @@ export function Header() {
           {/* Logo (Left for desktop and logged in mobile) */}
           <Link
             href="/"
-            className="font-syne text-lg font-bold text-white transition-opacity hover:opacity-90 flex items-center gap-1.5 absolute left-1/2 -translate-x-1/2 md:static md:left-0 md:transform-none"
+            className="font-heading text-lg font-bold text-white transition-opacity hover:opacity-90 flex items-center gap-1.5 absolute left-1/2 -translate-x-1/2 md:static md:left-0 md:transform-none"
           >
             🏟️ SpotR
           </Link>
@@ -205,7 +205,7 @@ export function Header() {
         <div className="space-y-6">
           {/* Header in Drawer */}
           <div className="flex items-center justify-between">
-            <span className="font-syne text-lg font-bold text-white">🏟️ SpotR</span>
+            <span className="font-heading text-lg font-bold text-white">🏟️ SpotR</span>
             <button
               onClick={() => setMenuOpen(false)}
               className="flex h-8 w-8 items-center justify-center rounded-full bg-white/5 text-muted hover:text-white"

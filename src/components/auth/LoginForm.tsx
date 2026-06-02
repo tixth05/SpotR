@@ -107,7 +107,7 @@ export function LoginForm() {
 
         {resetSent ? (
           <div className="text-center space-y-6">
-            <h1 className="font-syne text-[28px] font-bold text-white">
+            <h1 className="font-heading text-[28px] font-bold text-white">
               📧 Reset email sent!
             </h1>
             <p className="text-sm text-muted">
@@ -142,7 +142,7 @@ export function LoginForm() {
           </div>
         ) : (
           <>
-            <h1 className="font-syne text-[28px] font-bold text-white">
+            <h1 className="font-heading text-[28px] font-bold text-white">
               Welcome back 👋
             </h1>
             <p className="mb-8 text-sm text-muted">Sign in to SpotR</p>
@@ -236,7 +236,7 @@ export function LoginForm() {
       {guestModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
           <div className="w-full max-w-sm rounded-2xl bg-card p-6">
-            <h2 className="font-syne text-lg font-bold text-white">
+            <h2 className="font-heading text-lg font-bold text-white">
               Choose a nickname
             </h2>
             <p className="mb-4 text-sm text-muted">

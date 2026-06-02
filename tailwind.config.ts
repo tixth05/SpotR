@@ -18,12 +18,13 @@ const config: Config = {
         navy: "#0A0F1E",
         accent: "#00FF87",
         card: "#141B2D",
-        muted: "#8B95A8",
+        muted: "#9BA8C0",
         border: "#1E2A3A",
       },
       fontFamily: {
-        syne: ["var(--font-syne)", "sans-serif"],
-        sans: ["var(--font-dm-sans)", "sans-serif"],
+        heading: ["var(--font-heading)", "system-ui", "sans-serif"],
+        body: ["var(--font-body)", "system-ui", "sans-serif"],
+        sans: ["var(--font-body)", "system-ui", "sans-serif"],
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       keyframes: {
