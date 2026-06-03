@@ -6,7 +6,7 @@ export default function PrivacyPage() {
       <h1 className="font-heading mb-2 text-4xl font-bold text-white">
         Privacy Policy
       </h1>
-      <p className="mb-10 text-sm text-muted">Last updated: May 2025</p>
+      <p className="mb-10 text-sm text-muted">Last updated: May 2026</p>
 
       <div className="prose prose-invert max-w-none space-y-8 leading-relaxed text-white/90">
         <section>

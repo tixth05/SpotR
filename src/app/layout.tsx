@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Inter } from "next/font/google";
-import "./globals.css";
+import "../styles/global.css";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { AppLayout } from "@/components/layout/AppLayout";
 
@@ -18,7 +18,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "KatchOut - Play the sport. We handle the ARGUMENTS",
+  title: "SpotR - Play the sport. We handle the ARGUMENTS",
   description:
     "AI-powered line detection for pickleball, tennis, badminton, and padel.",
   manifest: "/manifest.json",

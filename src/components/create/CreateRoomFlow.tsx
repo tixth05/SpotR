@@ -15,12 +15,59 @@ import {
   createUniqueRoomCode,
   startMatch,
 } from "@/lib/rooms";
-import { isFirebaseConfigured } from "@/lib/firebase";
+import { isFirebaseConfigured, database } from "@/lib/firebase";
+import { ref, get, runTransaction } from "firebase/database";
 import { openWhatsAppShare, joinRoomMessage } from "@/lib/whatsapp";
 import { useToast } from "@/hooks/useToast";
 import { useAuth } from "@/hooks/useAuth";
+
+// Utility to normalize generic keys (city, sport)
+const normalizeKey = (str: string) =>
+  str.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+// Utility to normalize court name and provide display name
+const normalizeCourt = (name: string) => {
+  const trimmed = name.trim();
+  const key = trimmed
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+  const displayName = trimmed
+    .toLowerCase()
+    .split(' ')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+  return { key, displayName };
+};
 import { getUserProfile } from "@/lib/users";
 
+
+const saveCourt = async (city: string, sport: string, courtName: string) => {
+  if (!courtName || courtName.trim().length < 2) return;
+
+  const { key, displayName } = normalizeCourt(courtName);
+  if (!key || key.length < 2) return;
+
+  const cityKey = normalizeKey(city);
+  const sportKey = normalizeKey(sport);
+
+  const courtRef = ref(database, `courtSuggestions/${cityKey}/${sportKey}/${key}`);
+  await runTransaction(courtRef, (current) => {
+    if (current === null) {
+      return {
+        name: displayName,
+        count: 1,
+        city,
+        sport,
+        lastUsed: Date.now(),
+      };
+    }
+    return {
+      ...current,
+      count: current.count + 1,
+      lastUsed: Date.now(),
+    };
+  });
+};
 
 type Step = 1 | 2 | 3;
 
@@ -38,40 +85,62 @@ export function CreateRoomFlow() {
   const [courtName, setCourtName] = useState("");
   const [courtSearch, setCourtSearch] = useState("");
   const [showCourtOptions, setShowCourtOptions] = useState(false);
-  const [manualCourt, setManualCourt] = useState(false);
+  
   const [nameError, setNameError] = useState("");
   const [courtNameError, setCourtNameError] = useState("");
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [firebaseError, setFirebaseError] = useState("");
+  const [fuzzyMatch, setFuzzyMatch] = useState<string | null>(null);
 
   // State for court suggestions
   const [courtSuggestions, setCourtSuggestions] = useState<string[]>([]);
   const [courtLoading, setCourtLoading] = useState(false);
 
-  // Fetch suggestions from hardcoded data
-  const fetchCourtSuggestions = async (query: string) => {
-    if (!city || !sport) return;
-    setCourtLoading(true);
-    try {
-      const sportLabelStr = sportLabel(sport);
-      const courts = COURTS_BY_SPORT_AND_CITY[city]?.[sportLabelStr] ?? [];
-      setCourtSuggestions(courts.slice(0, 10));
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setCourtLoading(false);
-    }
-  };
-
-  // Effect to fetch suggestions when search changes
-  useEffect(() => {
-    if (courtSearch.trim()) {
-      fetchCourtSuggestions(courtSearch.trim());
+// Load suggestions from Firebase
+const loadSuggestions = async () => {
+  if (!city || !sport) return;
+  setCourtLoading(true);
+  try {
+    const cityKey = normalizeKey(city);
+    const sportKey = normalizeKey(sportLabel(sport));
+    const snap = await get(ref(database, `courtSuggestions/${cityKey}/${sportKey}`));
+    if (snap.exists()) {
+      const data = snap.val() as Record<string, { name: string; count: number; lastUsed: number }>;
+      const sorted = Object.values(data)
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 7)
+        .map(item => item.name);
+      setCourtSuggestions(sorted);
     } else {
       setCourtSuggestions([]);
     }
-  }, [courtSearch, sport, city]);
+  } catch (e) {
+    console.error(e);
+    setCourtSuggestions([]);
+  } finally {
+    setCourtLoading(false);
+  }
+};
+const checkFuzzyMatch = (input: string) => {
+  if (!input || input.trim().length < 3) {
+    setFuzzyMatch(null);
+    return;
+  }
+  const inputKey = input.toLowerCase().replace(/\s+/g, '');
+  const match = courtSuggestions.find((s) => {
+    const sKey = s.toLowerCase().replace(/\s+/g, '');
+    return sKey === inputKey && s !== input;
+  });
+  setFuzzyMatch(match || null);
+};
+
+  // Effect to fetch suggestions when search changes
+  useEffect(() => {
+  if (step === 2 && city && sport) {
+    loadSuggestions();
+  }
+}, [step, city, sport]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -105,7 +174,7 @@ export function CreateRoomFlow() {
       setNameError("Please enter your name");
       return;
     }
-    if (!courtName.trim()) {
+    if (!courtSearch.trim() && !courtName.trim()) {
       setCourtNameError("Please enter the court name");
       return;
     }
@@ -122,9 +191,11 @@ export function CreateRoomFlow() {
 
     setLoading(true);
     setFirebaseError("");
+    const finalCourtName = courtName || courtSearch;
     try {
       const roomCode = await createUniqueRoomCode();
-      await createRoom(roomCode, sport, name.trim(), user.uid, courtName.trim());
+      await createRoom(roomCode, sport, name.trim(), user.uid, finalCourtName.trim());
+      await saveCourt(city, sportLabel(sport), finalCourtName.trim());
       setCode(roomCode);
       setStep(3);
       showToast("Room created!", "success");
@@ -143,13 +214,6 @@ export function CreateRoomFlow() {
   const selectCourt = (court: string) => {
     setCourtNameError("");
     setShowCourtOptions(false);
-    if (court === "Other (enter manually)") {
-      setManualCourt(true);
-      setCourtName("");
-      setCourtSearch(court);
-      return;
-    }
-    setManualCourt(false);
     setCourtName(court);
     setCourtSearch(court);
   };
@@ -239,76 +303,68 @@ export function CreateRoomFlow() {
             <span className="mb-1.5 mt-4 block text-sm text-muted">
               Court name
             </span>
-            {manualCourt ? (
-              <>
-                <TextInput
-                  placeholder="e.g. YMCA Court 1, Kankaria Sports Complex"
-                  value={courtName}
-                  onChange={(e) => {
-                    setCourtName(e.target.value);
-                    setCourtNameError("");
-                  }}
-                  error={courtNameError}
-                  maxLength={40}
-                  required
-                />
-                <button
-                  type="button"
-                  className="mt-2 text-xs text-accent underline"
-                  onClick={() => {
-                    setManualCourt(false);
-                    setCourtName("");
-                    setCourtSearch("");
-                    setShowCourtOptions(true);
-                  }}
-                >
-                  Choose from list
-                </button>
-              </>
-            ) : (
               <div className="relative">
-                <input
-                  className={`w-full rounded-2xl border bg-navy/50 px-4 py-3 text-white outline-none transition-all duration-200 placeholder:text-muted focus:ring-2 ${
-                    courtNameError
-                      ? "border-red-500 focus:ring-red-500/30"
-                      : "border-white/10 focus:ring-accent/30"
-                  }`}
-                  placeholder="Search court name"
-                  value={courtSearch}
-                  onFocus={() => setShowCourtOptions(true)}
-                  onChange={(e) => {
-                    setCourtSearch(e.target.value);
-                    setCourtName("");
-                    setCourtNameError("");
-                    setShowCourtOptions(true);
-                  }}
-                  required
-                />
-                {showCourtOptions && (
-                  <ul className="absolute z-20 mt-2 max-h-56 w-full overflow-y-auto rounded-2xl border border-white/10 bg-card p-2 shadow-xl">
-                    {(filteredCourts.length > 0
-                      ? [...filteredCourts, "Other (enter manually)"]
-                      : ["Other (enter manually)"]
-                    ).map((court) => (
-                      <li key={court}>
-                        <button
-                          type="button"
-                          className="w-full rounded-xl px-3 py-2 text-left text-sm text-white hover:bg-white/5"
-                          onClick={() => selectCourt(court)}
-                        >
-                          {court}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {courtNameError ? (
-                  <p className="mt-1.5 text-sm text-red-400">
-                    {courtNameError}
-                  </p>
-                ) : null}
-              </div>
-            )}
+              <input
+                className={`w-full rounded-2xl border bg-navy/50 px-4 py-3 text-white outline-none transition-all duration-200 placeholder:text-muted focus:ring-2 ${courtNameError ? "border-red-500 focus:ring-red-500/30" : "border-white/10 focus:ring-accent/30"}`}
+                placeholder="Search or enter court name"
+                value={courtSearch}
+                onFocus={() => setShowCourtOptions(true)}
+                onChange={(e) => {
+                  setCourtSearch(e.target.value);
+                  setCourtName("");
+                  setCourtNameError("");
+                  setShowCourtOptions(true);
+                  checkFuzzyMatch(e.target.value);
+                }}
+                required
+              />
+              {showCourtOptions && filteredCourts.length > 0 && (
+                <ul className="absolute z-20 mt-2 max-h-56 w-full overflow-y-auto rounded-2xl border border-white/10 bg-card p-2 shadow-xl">
+                  {filteredCourts.map((court) => (
+                    <li key={court}>
+                      <button
+                        type="button"
+                        className="w-full rounded-xl px-3 py-2 text-left text-sm text-white hover:bg-white/5"
+                        onClick={() => selectCourt(court)}
+                      >
+                        {court}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {courtNameError ? (
+                <p className="mt-1.5 text-sm text-red-400">{courtNameError}</p>
+              ) : null}
+              {fuzzyMatch && (
+                <div className="mt-2 flex items-center justify-between rounded-md bg-[#00FF87]/10 p-2 border border-[#00FF87]/30 text-sm text-muted">
+                  <span>
+                    Did you mean <strong className="text-white">{fuzzyMatch}</strong>?
+                  </span>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCourtName(fuzzyMatch);
+                        setCourtSearch(fuzzyMatch);
+                        setFuzzyMatch(null);
+                        setShowCourtOptions(false);
+                      }}
+                      className="px-2 py-1 bg-[#00FF87] text-black rounded"
+                    >
+                      Yes
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFuzzyMatch(null)}
+                      className="text-accent underline"
+                    >
+                      No
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
             <Button
               className="mt-6"
               fullWidth

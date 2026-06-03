@@ -15,7 +15,7 @@ export default function BlogPage() {
 
         <div className="mx-auto mt-14 max-w-3xl rounded-2xl border border-border bg-card p-8">
           <div className="flex flex-wrap gap-3 text-xs font-semibold uppercase tracking-wider text-muted">
-            <span>May 2025</span>
+            <span>May 2026</span>
             <span>4 min read</span>
           </div>
           <h2 className="mt-4 font-heading text-2xl font-bold text-white md:text-3xl">

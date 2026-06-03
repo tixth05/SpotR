@@ -44,7 +44,7 @@ export default function BlogPostPage() {
 
         <header className="mt-8">
           <p className="text-sm font-semibold uppercase tracking-wider text-muted">
-            May 2025 · 4 min read
+            May 2026 · 4 min read
           </p>
           <h1 className="mt-4 font-heading text-4xl font-extrabold leading-tight text-white md:text-5xl">
             Why recreational sports need better line calling

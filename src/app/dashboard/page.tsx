@@ -18,6 +18,8 @@ import { PageShell } from "@/components/layout/PageShell";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/useToast";
 import { getFirebaseDatabase, isFirebaseConfigured } from "@/lib/firebase";
+import { getUserCompletedMatches } from '@/lib/rooms';
+import RecentMatchSummaryCard from '@/components/RecentMatchSummaryCard';
 import { getGreeting, getMatchResult, sportEmoji } from "@/lib/users";
 import { sportLabel, type CompletedMatch, type UserProfile } from "@/lib/types";
 
@@ -29,18 +31,40 @@ export default function DashboardPage() {
   const [liveProfile, setLiveProfile] = useState<UserProfile | null>(profile);
   const [mounted, setMounted] = useState(false);
   const redirectedRef = useRef(false);
+// Recent matches state
+const [recentMatches, setRecentMatches] = useState<CompletedMatch[]>([]);
+const [recentLoading, setRecentLoading] = useState(true);
 
-  // Authentication check
+  // Fetch recent completed matches for the user
   useEffect(() => {
-    if (loading) return;
-    if (!isAuthenticated && !redirectedRef.current) {
-      redirectedRef.current = true;
-      if (isGuest || !user) {
-        showToast("Please sign in to access your dashboard.", "info");
-      }
-      router.replace("/login");
+    if (!user?.uid) {
+      setRecentLoading(false);
+      setRecentMatches([]);
+      return;
     }
-  }, [loading, isAuthenticated, isGuest, user, router, showToast]);
+    const fetchRecent = async () => {
+      try {
+        const data = await getUserCompletedMatches(user.uid);
+        setRecentMatches(data.slice(0, 2));
+      } catch (e) {
+        console.error('Failed to fetch recent matches', e);
+      } finally {
+        setRecentLoading(false);
+      }
+    };
+    fetchRecent();
+  }, [user?.uid]);
+
+    useEffect(() => {
+      if (loading) return;
+      if (!isAuthenticated && !redirectedRef.current) {
+        redirectedRef.current = true;
+        if (isGuest || !user) {
+          showToast("Please sign in to access your dashboard.", "info");
+        }
+        router.replace("/login");
+      }
+    }, [loading, isAuthenticated, isGuest, user, router, showToast]);
 
   // Sync profile hook
   useEffect(() => {
@@ -108,29 +132,40 @@ export default function DashboardPage() {
           label="Matches Played"
           value={liveProfile?.matchesPlayed ?? 0}
           loading={profileLoading}
+          onClick={() => router.push('/match-history')}
+          actionText="View all →"
         />
         <StatCard
           emoji="🏆"
           label="Wins"
           value={liveProfile?.wins ?? 0}
           loading={profileLoading}
+          onClick={() => router.push('/match-history?filter=wins')}
+          actionText="View details →"
         />
         <StatCard
           emoji="📊"
           label="Win Rate"
           value={`${winRate}%`}
           loading={profileLoading}
+          onClick={() => router.push('/match-history')}
+          actionText="View all →"
         />
         <StatCard
           emoji="⚡"
           label="ELO Rating"
           value={liveProfile?.eloRating ?? 1000}
           loading={profileLoading}
+          onClick={() => {
+            const el = document.getElementById('elo-graph');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+          }}
+          actionText="View history →"
         />
       </section>
 
       {/* 3. ELO History Graph Card */}
-      <section className="rounded-3xl border border-white/5 bg-card p-6 shadow-xl">
+      <section id="elo-graph" className="rounded-3xl border border-white/5 bg-card p-6 shadow-xl">
         <h2 className="font-heading text-lg font-bold text-white mb-6">
           ELO Rating History
         </h2>
@@ -192,6 +227,38 @@ export default function DashboardPage() {
         )}
       </section>
 
+      {/* Recent Matches Section */}
+      <section className="mt-8">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="font-heading text-lg font-bold text-white">Recent Matches</h2>
+          <a href="/match-history" className="text-sm text-[#00FF87] font-medium hover:underline">
+            View all →
+          </a>
+        </div>
+        {recentLoading ? (
+          <ul className="space-y-4">
+            {[1, 2].map((i) => (
+              <li key={i}>
+                <Skeleton className="h-28 rounded-3xl" />
+              </li>
+            ))}
+          </ul>
+        ) : recentMatches && recentMatches.length > 0 ? (
+          <ul className="space-y-4">
+            {recentMatches.map((match) => (
+              <RecentMatchSummaryCard key={match.code} match={match} />
+            ))}
+          </ul>
+        ) : (
+          <div className="rounded-3xl border border-[#1E2A3A] bg-card p-5 text-center">
+            <p className="text-muted mb-4">No matches yet. Your recent matches will appear here.</p>
+            <Button href="/create" variant="primary">
+              Create Match
+            </Button>
+          </div>
+        )}
+      </section>
+
       {/* 4. Quick Action Buttons */}
       <section className="grid grid-cols-2 gap-4">
         <Button href="/create" fullWidth variant="primary">
@@ -206,25 +273,34 @@ export default function DashboardPage() {
   );
 }
 
+import styles from '@/components/StatCard.module.css';
+
 function StatCard({
   emoji,
   label,
   value,
   loading,
+  onClick,
+  actionText,
 }: {
   emoji: string;
   label: string;
   value: string | number;
   loading?: boolean;
+  onClick?: () => void;
+  actionText?: string;
 }) {
   if (loading) return <Skeleton className="h-28 rounded-3xl" />;
   return (
-    <div className="rounded-3xl border border-white/5 bg-card p-5 text-center transition-all duration-300 hover:border-white/10">
-      <span className="text-2xl block mb-2">{emoji}</span>
-      <p className="font-mono text-2xl font-bold tabular-nums text-accent leading-none">
-        {value}
-      </p>
-      <p className="text-xs text-muted mt-2 font-medium">{label}</p>
+    <div className={styles.statCard} onClick={onClick}>
+      <span className={styles.emoji} role="img" aria-label="emoji">
+        {emoji}
+      </span>
+      <p className={styles.value}>{value}</p>
+      <p className={styles.label}>{label}</p>
+      {actionText && (
+        <p className={styles.actionText}>{actionText}</p>
+      )}
     </div>
   );
 }

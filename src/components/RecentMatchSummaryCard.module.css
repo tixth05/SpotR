@@ -1,0 +1,105 @@
+.card {
+  background-color: #141B2D;
+  border: 1px solid #1E2A3A;
+  border-radius: 0.75rem; /* rounded-3xl */
+  padding: 1.25rem; /* p-5 */
+  transition: all 200ms;
+  cursor: pointer;
+}
+.card:hover {
+  border-color: rgba(0,255,135,0.3);
+  box-shadow: 0 4px 12px rgba(0,255,135,0.2);
+}
+.topRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.sportInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.sportLabel {
+  font-weight: 600;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.875rem; /* text-sm */
+}
+.court {
+  font-size: 0.75rem; /* text-xs */
+  color: #9BA8C0;
+}
+.resultBadge {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.winBadge {
+  background: rgba(0,255,135,0.15);
+  color: #00FF87;
+  border: 1px solid rgba(0,255,135,0.2);
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.625rem; /* 10px */
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.lossBadge {
+  background: rgba(255,0,0,0.15);
+  color: #ff4d4d;
+  border: 1px solid rgba(255,0,0,0.2);
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.625rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.drawBadge {
+  background: rgba(255,255,255,0.1);
+  color: #9BA8C0;
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.625rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.date {
+  font-size: 0.75rem;
+  color: #9BA8C0;
+}
+.scoreRow {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #1E2A3A;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
+.teamName {
+  font-size: 0.875rem;
+  color: #fff;
+  font-weight: 500;
+}
+.score {
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #00FF87;
+}
+.viewSummary {
+  margin-top: 0.5rem;
+  text-align: right;
+  font-size: 0.6875rem;
+  color: #00FF87;
+  font-weight: 500;
+}
