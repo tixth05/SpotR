@@ -1,11 +1,13 @@
 "use client";
 
 import { PageShell } from "@/components/layout/PageShell";
+import BackButton from "@/components/ui/BackButton";
 import { Button } from "@/components/ui/Button";
 
 export default function PricingPage() {
   return (
-    <PageShell maxWidth="max-w-5xl" centered={true} className="py-8">
+    <PageShell maxWidth="max-w-5xl" centered={true} className="page-enter py-8">
+      <BackButton href="/" label="Home" />
       <div className="text-center space-y-4 mb-12">
         <h1 className="font-heading text-[36px] md:text-[44px] font-bold text-white leading-tight">
           Simple, transparent pricing

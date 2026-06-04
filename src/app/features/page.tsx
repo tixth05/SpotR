@@ -2,6 +2,7 @@
 "use client";
 
 import { PageShell } from "@/components/layout/PageShell";
+import BackButton from "@/components/ui/BackButton";
 import { Button } from "@/components/ui/Button";
 
 const features = [
@@ -15,7 +16,8 @@ const features = [
 
 export default function Features() {
   return (
-    <PageShell maxWidth="max-w-4xl" className="p-8">
+    <PageShell maxWidth="max-w-4xl" className="page-enter p-8">
+      <BackButton href="/" label="Home" />
       {/* Hero */}
       <section className="text-center mb-12">
         <h1 className="text-4xl font-bold text-white mb-4">Why SpotR?</h1>

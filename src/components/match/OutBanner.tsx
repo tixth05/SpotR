@@ -39,7 +39,7 @@ export function OutBanner({ visible, onDismiss }: OutBannerProps) {
       D,
       {
         className:
-          "rounded-2xl bg-red-600 px-4 py-3 text-center text-sm font-bold text-white shadow-lg",
+          "out-bang rounded-2xl bg-red-600 px-4 py-3 text-center text-sm font-bold text-white shadow-lg",
       },
       "OUT! — Ball landed outside"
     )

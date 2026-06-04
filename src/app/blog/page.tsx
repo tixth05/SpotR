@@ -1,9 +1,11 @@
 import Link from "next/link";
+import BackButton from "@/components/ui/BackButton";
 
 export default function BlogPage() {
   return (
-    <main className="min-h-screen bg-navy px-4 py-24 text-white">
+    <main className="page-enter min-h-screen bg-navy px-4 py-24 text-white">
       <section className="mx-auto max-w-5xl">
+        <BackButton href="/" label="Home" />
         <div className="text-center">
           <h1 className="font-heading text-4xl font-extrabold md:text-6xl">
             SpotR Blog

@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { sendPasswordResetEmail, verifyBeforeUpdateEmail } from "firebase/auth";
 import { ref, update, onValue } from "firebase/database";
-import { ref as sRef, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/useToast";
 import { PageShell } from "@/components/layout/PageShell";
+import BackButton from "@/components/ui/BackButton";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { auth, getFirebaseDatabase, getFirebaseStorage, isFirebaseConfigured } from "@/lib/firebase";
+import { auth, getFirebaseDatabase, isFirebaseConfigured } from "@/lib/firebase";
 import { CITIES } from "@/lib/users";
 import { UserProfile } from "@/lib/types";
 
@@ -120,6 +120,14 @@ export default function ProfilePage() {
     fileInputRef.current?.click();
   };
 
+  const fileToDataUrl = (file: File) =>
+    new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !user || !isFirebaseConfigured()) return;
@@ -136,12 +144,8 @@ export default function ProfilePage() {
 
     setAvatarUploading(true);
     try {
-      const storage = getFirebaseStorage();
-      const storageRef = sRef(storage, `avatars/${user.uid}`);
-      await uploadBytes(storageRef, file);
-      const downloadUrl = await getDownloadURL(storageRef);
-      
       const db = getFirebaseDatabase();
+      const downloadUrl = await fileToDataUrl(file);
       await update(ref(db, `users/${user.uid}`), { avatarUrl: downloadUrl });
       
       showToast("Profile photo updated!", "success");
@@ -277,7 +281,8 @@ export default function ProfilePage() {
   }
 
   return (
-    <PageShell maxWidth="max-w-2xl" centered={false} className="py-8 space-y-8">
+    <PageShell maxWidth="max-w-2xl" centered={false} className="page-enter py-8 space-y-8">
+      <BackButton href="/dashboard" label="Dashboard" />
       {/* Title */}
       <div className="text-center space-y-1">
         <h1 className="font-heading text-[32px] font-bold text-white">My Profile</h1>

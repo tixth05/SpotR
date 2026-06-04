@@ -43,3 +43,220 @@ p {
     opacity: 0;
   }
 }
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardSelect {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.95);
+  }
+  70% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes outBang {
+  0% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes rowPulse {
+  0%,
+  100% {
+    background: rgba(0, 255, 135, 0.06);
+  }
+  50% {
+    background: rgba(0, 255, 135, 0.1);
+  }
+}
+
+.page-enter {
+  animation: pageEnter 250ms ease-out forwards;
+}
+
+.animate-card-select {
+  animation: cardSelect 300ms ease;
+}
+
+.card-enter {
+  animation: cardEnter 200ms ease-out forwards;
+  opacity: 0;
+}
+
+.out-bang {
+  animation: outBang 300ms ease-out forwards;
+}
+
+.leaderboard-row {
+  cursor: default;
+  transition: background 150ms ease;
+}
+
+.leaderboard-row:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.current-user-row {
+  animation: rowPulse 3s ease infinite;
+}
+
+.app-back-button svg {
+  transition: transform 200ms ease;
+}
+
+.app-back-button:hover svg {
+  transform: translateX(-3px);
+}
+
+button,
+a[class*="bg-accent"] {
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    background 150ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+button[class*="bg-accent"]:hover,
+a[class*="bg-accent"]:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(0, 255, 135, 0.25);
+}
+
+button[class*="bg-accent"]:active,
+a[class*="bg-accent"]:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: none;
+}
+
+button[class*="border-2"]:hover,
+a[class*="border-2"]:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+button[class*="border-2"]:active,
+a[class*="border-2"]:active {
+  transform: scale(0.97);
+}
+
+header nav a,
+header a[href="/features"],
+header a[href="/pricing"],
+header a[href="/blog"],
+header a[href="/leaderboard"] {
+  position: relative;
+}
+
+header nav a:hover,
+header a[href="/features"]:hover,
+header a[href="/pricing"]:hover,
+header a[href="/blog"]:hover,
+header a[href="/leaderboard"]:hover {
+  color: white;
+}
+
+header nav a::after,
+header a[href="/features"]::after,
+header a[href="/pricing"]::after,
+header a[href="/blog"]::after,
+header a[href="/leaderboard"]::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: #00FF87;
+  transition: width 200ms ease;
+}
+
+header nav a:hover::after,
+header a[href="/features"]:hover::after,
+header a[href="/pricing"]:hover::after,
+header a[href="/blog"]:hover::after,
+header a[href="/leaderboard"]:hover::after {
+  width: 100%;
+}
+
+.bg-card,
+.statCard {
+  transition:
+    transform 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.bg-card:hover,
+.statCard:hover {
+  transform: translateY(-2px);
+  border-color: rgba(0, 255, 135, 0.2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.bg-card:active,
+.statCard:active {
+  transform: translateY(0);
+}
+
+input,
+select,
+textarea {
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #00FF87;
+  box-shadow: 0 0 0 3px rgba(0, 255, 135, 0.1);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { get, ref } from "firebase/database";
 import { PageShell } from "@/components/layout/PageShell";
+import BackButton from "@/components/ui/BackButton";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { database, isFirebaseConfigured } from "@/lib/firebase";
@@ -52,6 +53,7 @@ export function SummaryScreen({ code }: { code: string }) {
   if (!match) {
     return (
       <PageShell className="flex flex-col items-center justify-center px-5 text-center">
+        <BackButton href="/match-history" label="Match History" />
         <h1 className="font-heading text-3xl font-bold text-white">
           Match not found
         </h1>
@@ -76,7 +78,8 @@ export function SummaryScreen({ code }: { code: string }) {
   );
 
   return (
-    <PageShell maxWidth="max-w-3xl" className="px-5 py-8 space-y-8">
+    <PageShell maxWidth="max-w-3xl" className="page-enter px-5 py-8 space-y-8">
+      <BackButton href="/match-history" label="Match History" />
       <header className="rounded-3xl border border-border bg-card p-6 text-center">
         <p className="font-heading text-xl font-bold text-white">
           {sportLabel(match.sport)}

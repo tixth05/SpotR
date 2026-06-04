@@ -1,8 +1,10 @@
 import Link from "next/link";
+import BackButton from "@/components/ui/BackButton";
 
 export default function TermsPage() {
   return (
-    <article className="mx-auto max-w-[720px] px-4 py-12">
+    <article className="page-enter mx-auto max-w-[720px] px-4 py-12">
+      <BackButton href="/" label="Home" />
       <h1 className="font-heading mb-2 text-4xl font-bold text-white">
         Terms &amp; Conditions
       </h1>

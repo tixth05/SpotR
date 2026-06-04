@@ -1,4 +1,4 @@
-import Link from "next/link";
+import BackButton from "@/components/ui/BackButton";
 
 const sections = [
   {
@@ -33,14 +33,9 @@ const sections = [
 
 export default function BlogPostPage() {
   return (
-    <main className="min-h-screen bg-navy px-4 py-24 text-white">
+    <main className="page-enter min-h-screen bg-navy px-4 py-24 text-white">
       <article className="mx-auto max-w-[720px]">
-        <Link
-          href="/blog"
-          className="text-sm font-semibold text-accent transition-colors hover:text-white"
-        >
-          Back to Blog
-        </Link>
+        <BackButton href="/blog" label="Blog" />
 
         <header className="mt-8">
           <p className="text-sm font-semibold uppercase tracking-wider text-muted">

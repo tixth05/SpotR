@@ -35,6 +35,15 @@ export function MatchScreen({ code }: { code: string }) {
   const notFoundTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    window.history.pushState(null, "", window.location.href);
+    const handler = () => {
+      window.history.pushState(null, "", window.location.href);
+    };
+    window.addEventListener("popstate", handler);
+    return () => window.removeEventListener("popstate", handler);
+  }, []);
+
+  useEffect(() => {
     setLoading(true);
     setError("");
     setRoom(null);
@@ -109,6 +118,13 @@ export function MatchScreen({ code }: { code: string }) {
     }
   };
 
+  const handleLeaveMatch = () => {
+    const confirmed = window.confirm(
+      "Are you sure you want to leave this match?\nThe match will continue for other players."
+    );
+    if (confirmed) router.push("/dashboard");
+  };
+
   const formatTime = (ts: number) =>
     new Date(ts).toLocaleTimeString([], {
       hour: "2-digit",
@@ -147,9 +163,14 @@ export function MatchScreen({ code }: { code: string }) {
             {sportLabel(room.sport)}
           </p>
         </span>
-        <Button variant="danger" onClick={handleEndMatch} className="!py-2 !px-4 text-xs">
-          End Match
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" onClick={handleLeaveMatch} className="!py-2 !px-4 text-xs">
+            Leave Match
+          </Button>
+          <Button variant="danger" onClick={handleEndMatch} className="!py-2 !px-4 text-xs">
+            End Match
+          </Button>
+        </div>
       </header>
 
       <section className="flex flex-1 min-h-[280px]">

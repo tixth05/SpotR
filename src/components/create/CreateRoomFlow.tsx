@@ -40,6 +40,55 @@ const normalizeCourt = (name: string) => {
 };
 import { getUserProfile } from "@/lib/users";
 
+const VENUE_KEYWORDS = [
+  'court', 'courts', 'arena', 'arenas',
+  'turf', 'ground', 'grounds', 'club',
+  'academy', 'complex', 'stadium', 'centre',
+  'center', 'hall', 'park', 'sports',
+  'indoor', 'outdoor', 'facility', 'zone',
+  'field', 'pitch'
+];
+
+function stripVenueKeywords(name: string): string {
+  let result = name
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  VENUE_KEYWORDS.forEach((keyword) => {
+    const regex = new RegExp(`\\b${keyword}\\b`, 'gi');
+    result = result.replace(regex, '');
+  });
+
+  return result
+    .replace(/\s+/g, '')
+    .replace(/[^a-z0-9]/g, '')
+    .trim();
+}
+
+function isSameCourt(a: string, b: string): boolean {
+  const normA = a.toLowerCase()
+    .replace(/\s+/g, '')
+    .replace(/[^a-z0-9]/g, '');
+  const normB = b.toLowerCase()
+    .replace(/\s+/g, '')
+    .replace(/[^a-z0-9]/g, '');
+
+  if (normA === normB) return true;
+
+  const strippedA = stripVenueKeywords(a);
+  const strippedB = stripVenueKeywords(b);
+
+  if (strippedA === strippedB && strippedA.length >= 3) return true;
+
+  if (strippedA.length >= 4 && strippedB.length >= 4) {
+    if (strippedA.includes(strippedB) || strippedB.includes(strippedA)) {
+      return true;
+    }
+  }
+
+  return false;
+}
 
 const saveCourt = async (city: string, sport: string, courtName: string) => {
   if (!courtName || courtName.trim().length < 2) return;
@@ -123,15 +172,16 @@ const loadSuggestions = async () => {
   }
 };
 const checkFuzzyMatch = (input: string) => {
-  if (!input || input.trim().length < 3) {
+  if (!input || input.length < 3) {
     setFuzzyMatch(null);
     return;
   }
-  const inputKey = input.toLowerCase().replace(/\s+/g, '');
-  const match = courtSuggestions.find((s) => {
-    const sKey = s.toLowerCase().replace(/\s+/g, '');
-    return sKey === inputKey && s !== input;
-  });
+
+  const match = courtSuggestions.find(s =>
+    isSameCourt(input, s) &&
+    s.toLowerCase().trim() !== input.toLowerCase().trim()
+  );
+
   setFuzzyMatch(match || null);
 };
 
@@ -236,9 +286,9 @@ const checkFuzzyMatch = (input: string) => {
   };
 
   return (
-    <PageShell maxWidth="max-w-2xl">
+    <PageShell maxWidth="max-w-2xl" className="page-enter">
       <header className="mb-8 flex w-full items-center gap-4">
-        <BackButton href="/dashboard" />
+        <BackButton href="/" />
         <h1 className="text-xl font-bold">Create Match</h1>
       </header>
 
@@ -266,7 +316,7 @@ const checkFuzzyMatch = (input: string) => {
                     onClick={() => selectSport(s.id)}
                     className={`relative rounded-2xl border-2 bg-navy/40 p-5 text-left transition-all duration-200 active:scale-95 ${
                       active
-                        ? "border-accent ring-2 ring-accent/20"
+                        ? "border-accent ring-2 ring-accent/20 animate-card-select"
                         : "border-white/10 hover:border-white/20"
                     }`}
                   >

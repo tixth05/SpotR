@@ -101,9 +101,9 @@ export function JoinRoomFlow() {
   };
 
   return (
-    <PageShell maxWidth="max-w-2xl">
+    <PageShell maxWidth="max-w-2xl" className="page-enter">
       <header className="mb-8 flex w-full items-center gap-4">
-        <BackButton href="/dashboard" />
+        <BackButton href="/" />
         <h1 className="text-xl font-bold">Join Match</h1>
       </header>
 

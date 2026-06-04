@@ -1,26 +1,47 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/useToast";
 import { getUserCompletedMatches } from "@/lib/rooms";
 import RecentMatchCard from "@/components/RecentMatchCard";
 import { Skeleton } from "@/components/ui/Skeleton";
+import BackButton from "@/components/ui/BackButton";
 import type { CompletedMatch } from "@/lib/types";
 
+type MatchHistoryTab = "all" | "wins" | "losses";
+
 export default function MatchHistoryPage() {
+  return (
+    <Suspense fallback={<MatchHistoryLoading />}>
+      <MatchHistoryContent />
+    </Suspense>
+  );
+}
+
+function MatchHistoryContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user } = useAuth();
   const { showToast } = useToast();
   const [matches, setMatches] = useState<CompletedMatch[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<MatchHistoryTab>("all");
+
+  useEffect(() => {
+    const filter = searchParams?.get("filter");
+    if (filter === "wins") setActiveTab("wins");
+    else if (filter === "losses") setActiveTab("losses");
+    else setActiveTab("all");
+  }, [searchParams]);
 
   useEffect(() => {
     if (!user?.uid) {
       setLoading(false);
       return;
     }
+
     const fetchMatches = async () => {
       try {
         const data = await getUserCompletedMatches(user.uid);
@@ -32,16 +53,12 @@ export default function MatchHistoryPage() {
         setLoading(false);
       }
     };
+
     fetchMatches();
-  }, [user?.uid]);
+  }, [user?.uid, showToast]);
 
   if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-navy space-y-4">
-        <Skeleton className="h-6 w-48" />
-        <Skeleton className="h-6 w-48" />
-      </div>
-    );
+    return <MatchHistoryLoading />;
   }
 
   if (!matches || matches.length === 0) {
@@ -52,20 +69,80 @@ export default function MatchHistoryPage() {
     );
   }
 
+  const uid = user?.uid;
+  const isWin = (match: CompletedMatch) =>
+    Boolean(uid) &&
+    ((match.hostUid === uid && match.scoreA > match.scoreB) ||
+      (match.hostUid !== uid && match.scoreB > match.scoreA));
+
+  const isLoss = (match: CompletedMatch) =>
+    Boolean(uid) &&
+    ((match.hostUid === uid && match.scoreA < match.scoreB) ||
+      (match.hostUid !== uid && match.scoreB < match.scoreA));
+
+  const filteredMatches = matches.filter((match) => {
+    if (activeTab === "wins") return isWin(match);
+    if (activeTab === "losses") return isLoss(match);
+    return true;
+  });
+
+  const tabs: { id: MatchHistoryTab; label: string }[] = [
+    { id: "all", label: "All" },
+    { id: "wins", label: "Wins" },
+    { id: "losses", label: "Losses" },
+  ];
+
   return (
-    <div className="max-w-4xl mx-auto p-6 space-y-4 bg-navy min-h-screen">
-      {matches.map((match, idx) => (
-        <div
-          key={match.code || idx}
-          onClick={() => router.push(`/summary/${match.code}`)}
-          className="cursor-pointer rounded-xl border border-transparent transition-colors hover:border-[rgba(0,255,135,0.4)]"
-        >
-          <RecentMatchCard match={match} />
-          <p className="mt-2 text-right text-sm font-semibold text-accent">
-            View details →
-          </p>
+    <div className="page-enter max-w-4xl mx-auto min-h-screen space-y-4 bg-navy p-6">
+      <BackButton href="/dashboard" label="Dashboard" />
+      <div className="flex rounded-xl border border-white/10 bg-card p-1">
+        {tabs.map((tab) => {
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex-1 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+                active
+                  ? "bg-accent text-navy"
+                  : "text-muted hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {filteredMatches.length > 0 ? (
+        filteredMatches.map((match, idx) => (
+          <div
+            key={match.code || idx}
+            onClick={() => router.push(`/summary/${match.code}`)}
+            style={{ animationDelay: `${idx * 50}ms` }}
+            className="card-enter cursor-pointer rounded-xl border border-transparent transition-colors hover:border-[rgba(0,255,135,0.4)]"
+          >
+            <RecentMatchCard match={match} />
+            <p className="mt-2 text-right text-sm font-semibold text-accent">
+              View details →
+            </p>
+          </div>
+        ))
+      ) : (
+        <div className="rounded-xl border border-white/10 bg-card p-6 text-center">
+          <p className="text-sm text-muted">No matches in this tab.</p>
         </div>
-      ))}
+      )}
+    </div>
+  );
+}
+
+function MatchHistoryLoading() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-navy space-y-4">
+      <Skeleton className="h-6 w-48" />
+      <Skeleton className="h-6 w-48" />
     </div>
   );
 }

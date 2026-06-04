@@ -4,14 +4,16 @@
   border-radius: 0.75rem; /* rounded-3xl */
   padding: 1.25rem; /* p-5 */
   text-align: center;
-  transition: all 200ms;
+  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
   cursor: pointer;
 }
 .statCard:hover {
-  border-color: rgba(0,255,135,0.3);
+  transform: translateY(-2px);
+  border-color: rgba(0,255,135,0.2);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
 }
 .statCard:active {
-  transform: scale(0.98);
+  transform: translateY(0);
 }
 .emoji {
   font-size: 1.5rem; /* 24px */

@@ -34,6 +34,9 @@ export default function DashboardPage() {
 // Recent matches state
 const [recentMatches, setRecentMatches] = useState<CompletedMatch[]>([]);
 const [recentLoading, setRecentLoading] = useState(true);
+const [displayMatchesPlayed, setDisplayMatchesPlayed] = useState(0);
+const [displayWins, setDisplayWins] = useState(0);
+const [displayElo, setDisplayElo] = useState(0);
 
   // Fetch recent completed matches for the user
   useEffect(() => {
@@ -89,6 +92,32 @@ const [recentLoading, setRecentLoading] = useState(true);
     liveProfile?.name?.split(" ")[0] ?? user?.email?.split("@")[0] ?? "Player";
   const winRate = liveProfile?.winRate ?? 0;
   const profileLoading = !liveProfile && Boolean(user);
+  const matchesPlayed = liveProfile?.matchesPlayed ?? 0;
+  const wins = liveProfile?.wins ?? 0;
+  const eloRating = liveProfile?.eloRating ?? 1000;
+
+  useEffect(() => {
+    const animateCount = (target: number, setter: (value: number) => void) => {
+      const duration = 800;
+      const start = performance.now();
+      const initial = 0;
+
+      const step = (now: number) => {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(initial + (target - initial) * eased);
+        setter(current);
+        if (progress < 1) requestAnimationFrame(step);
+      };
+
+      requestAnimationFrame(step);
+    };
+
+    animateCount(matchesPlayed, setDisplayMatchesPlayed);
+    animateCount(wins, setDisplayWins);
+    animateCount(eloRating, setDisplayElo);
+  }, [matchesPlayed, wins, eloRating]);
 
   const eloChartData =
     liveProfile?.eloHistory?.map((point, index) => ({
@@ -116,7 +145,7 @@ const [recentLoading, setRecentLoading] = useState(true);
   }
 
   return (
-    <PageShell maxWidth="max-w-4xl" centered={false} className="py-8 space-y-8">
+    <PageShell maxWidth="max-w-4xl" centered={false} className="page-enter py-8 space-y-8">
       {/* 1. Greeting Section */}
       <section className="text-center md:text-left space-y-1">
         <h1 className="font-heading text-[32px] md:text-[38px] font-bold text-white leading-tight">
@@ -130,37 +159,37 @@ const [recentLoading, setRecentLoading] = useState(true);
         <StatCard
           emoji="🎮"
           label="Matches Played"
-          value={liveProfile?.matchesPlayed ?? 0}
+          value={displayMatchesPlayed}
           loading={profileLoading}
           onClick={() => router.push('/match-history')}
-          actionText="View all →"
+          actionText="View all matches →"
         />
         <StatCard
           emoji="🏆"
           label="Wins"
-          value={liveProfile?.wins ?? 0}
+          value={displayWins}
           loading={profileLoading}
           onClick={() => router.push('/match-history?filter=wins')}
-          actionText="View details →"
+          actionText="View won matches →"
         />
         <StatCard
           emoji="📊"
           label="Win Rate"
           value={`${winRate}%`}
           loading={profileLoading}
-          onClick={() => router.push('/match-history')}
-          actionText="View all →"
+          onClick={() => router.push('/match-history?filter=losses')}
+          actionText="See where to improve →"
         />
         <StatCard
           emoji="⚡"
           label="ELO Rating"
-          value={liveProfile?.eloRating ?? 1000}
+          value={displayElo}
           loading={profileLoading}
           onClick={() => {
             const el = document.getElementById('elo-graph');
             if (el) el.scrollIntoView({ behavior: 'smooth' });
           }}
-          actionText="View history →"
+          actionText="View rating history →"
         />
       </section>
 
