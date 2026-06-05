@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { sendPasswordResetEmail, verifyBeforeUpdateEmail } from "firebase/auth";
 import { ref, update, onValue } from "firebase/database";
+import { getInitial, getAvatarColor } from '@/lib/utils';
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/useToast";
 import { PageShell } from "@/components/layout/PageShell";
@@ -40,9 +41,30 @@ export default function ProfilePage() {
   const [emailLoading, setEmailLoading] = useState(false);
 
   const [resetLoading, setResetLoading] = useState(false);
+  const [removingAvatar, setRemovingAvatar] = useState(false);
   const [avatarUploading, setAvatarUploading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const redirectedRef = useRef(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Remove profile photo
+  const handleRemoveAvatar = async () => {
+    if (!user || !isFirebaseConfigured()) return;
+    const confirm = window.confirm('Remove profile photo?\n\nYour profile will revert to the default avatar showing your initials.');
+    if (!confirm) return;
+    setRemovingAvatar(true);
+    try {
+      const db = getFirebaseDatabase();
+      // Setting avatarUrl to null removes the image reference
+      await update(ref(db, `users/${user.uid}`), { avatarUrl: null });
+      showToast('Profile photo removed.', 'success');
+      await refreshProfile();
+    } catch (err) {
+      console.error(err);
+      showToast('Failed to remove profile photo.', 'error');
+    } finally {
+      setRemovingAvatar(false);
+    }
+  };
 
   // Auth Protection
   useEffect(() => {
@@ -115,44 +137,64 @@ export default function ProfilePage() {
     }
   };
 
-  // Profile Avatar Upload
+  // Profile Avatar Upload (placeholder for new implementation)
   const handleAvatarClick = () => {
     fileInputRef.current?.click();
   };
 
-  const fileToDataUrl = (file: File) =>
-    new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result));
-      reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(file);
-    });
+  // New Cloudinary upload helper
+  const uploadToCloudinary = async (file: File, uid: string): Promise<string> => {
+    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+    const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+    if (!cloudName || !uploadPreset) {
+      throw new Error('Cloudinary configuration missing');
+    }
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', uploadPreset);
+    // Ensure images are stored under profile-photos/{uid}
+    formData.append('folder', 'profile-photos');
+    formData.append('public_id', uid);
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+      {
+        method: 'POST',
+        body: formData,
+      }
+    );
+    if (!response.ok) {
+      throw new Error('Cloudinary upload failed');
+    }
+    const data = await response.json();
+    return data.secure_url as string;
+  };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !user || !isFirebaseConfigured()) return;
 
-    if (!file.type.startsWith("image/")) {
-      showToast("Please upload an image file.", "error");
+    // Validation
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/jpg'];
+    if (!allowedTypes.includes(file.type)) {
+      showToast('Unsupported file format. Allowed: JPG, JPEG, PNG, WEBP, HEIC.', 'error');
       return;
     }
-
-    if (file.size > 2 * 1024 * 1024) {
-      showToast("Image size must be less than 2MB.", "error");
+    const maxSize = 5 * 1024 * 1024; // 5MB
+    if (file.size > maxSize) {
+      showToast('File too large. Max size is 5MB.', 'error');
       return;
     }
 
     setAvatarUploading(true);
     try {
+      const secureUrl = await uploadToCloudinary(file, user.uid);
       const db = getFirebaseDatabase();
-      const downloadUrl = await fileToDataUrl(file);
-      await update(ref(db, `users/${user.uid}`), { avatarUrl: downloadUrl });
-      
-      showToast("Profile photo updated!", "success");
+      await update(ref(db, `users/${user.uid}`), { avatarUrl: secureUrl });
+      showToast('Profile photo updated!', 'success');
       await refreshProfile();
     } catch (err) {
       console.error(err);
-      showToast("Failed to upload image.", "error");
+      showToast('Failed to upload image.', 'error');
     } finally {
       setAvatarUploading(false);
     }
@@ -168,7 +210,7 @@ export default function ProfilePage() {
     setResetLoading(true);
     try {
       await sendPasswordResetEmail(auth, email);
-      showToast("Password reset email sent. Check your inbox!", "success");
+      showToast("Password reset email sent. Check your inbox(Spam too)!", "success");
     } catch {
       showToast("Could not send reset email. Please try again.", "error");
     } finally {
@@ -256,11 +298,8 @@ export default function ProfilePage() {
       })
     : "-";
 
-  const avatarChar = liveProfile?.name
-    ? liveProfile.name[0]
-    : user?.email
-      ? user.email[0]
-      : "?";
+  const avatarChar = getInitial(liveProfile?.name || user?.email || "");
+const avatarColor = getAvatarColor(liveProfile?.name || user?.email || "");
 
   if (loading || !isAuthenticated) {
     return (
@@ -281,7 +320,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <PageShell maxWidth="max-w-2xl" centered={false} className="page-enter py-8 space-y-8">
+    <PageShell maxWidth="max-w-2xl" centered={false} className="page-enter pt-4 pb-8 space-y-6">
       <BackButton href="/dashboard" label="Dashboard" />
       {/* Title */}
       <div className="text-center space-y-1">
@@ -290,10 +329,11 @@ export default function ProfilePage() {
       </div>
 
       {/* Profile Photo Avatar */}
-      <div className="flex flex-col items-center space-y-3">
+      <div className="flex flex-col items-center space-y-2">
         <div 
           onClick={handleAvatarClick}
-          className="group relative h-28 w-28 cursor-pointer overflow-hidden rounded-full border-2 border-accent bg-navy shadow-xl transition-all duration-300 hover:brightness-110 active:scale-95"
+          className="group relative h-28 w-28 cursor-pointer overflow-hidden rounded-full border-2 border-accent shadow-xl transition-all duration-300 hover:brightness-110 active:scale-95"
+          style={{ backgroundColor: avatarColor }}
         >
           {avatarUploading ? (
             <div className="absolute inset-0 flex items-center justify-center bg-navy/80">
@@ -322,7 +362,17 @@ export default function ProfilePage() {
           accept="image/*"
           className="hidden" 
         />
-        <p className="text-xs text-muted">Click the circle to change your photo</p>
+          <p className="text-xs text-muted">Click the circle to change your photo</p>
+          {liveProfile?.avatarUrl && (
+            <Button
+              onClick={handleRemoveAvatar}
+              disabled={removingAvatar}
+              variant={"destructive" as any}
+              className="mt-2"
+            >
+              {removingAvatar ? "Removing..." : "Remove Photo"}
+            </Button>
+          )}
       </div>
 
       {/* Form Fields Card */}
@@ -449,7 +499,7 @@ export default function ProfilePage() {
                         maxLength={10}
                         value={newMobile}
                         onChange={(e) => setNewMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                        placeholder="9876543210"
+                        placeholder=""
                         className="w-full rounded-xl border border-border bg-card py-2.5 pl-12 pr-4 text-sm text-white outline-none focus:border-accent"
                       />
                     </div>

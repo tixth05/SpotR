@@ -88,7 +88,9 @@ export default function Leaderboard() {
     if (!isFirebaseConfigured()) return;
     setLoading(true);
     try {
-      const snap = await get(ref(db, "users"));
+    // fetchTopPlayers now reads from leaderboard instead of users
+  const snap = await get(ref(db, "leaderboard"));
+
       if (!snap.exists()) {
         setPlayers([]);
         return;
@@ -185,66 +187,46 @@ export default function Leaderboard() {
   };
 
   const fetchTopCourts = async () => {
-    if (!isFirebaseConfigured()) return;
-    setLoading(true);
-    try {
-      const snap = await get(ref(db, "courtSuggestions"));
-      if (!snap.exists()) {
-        setCourts([]);
-        return;
-      }
+  if (!isFirebaseConfigured()) return;
 
-      const raw = snap.val() as Record<string, Record<string, Record<string, any>>>;
-      const grouped: Record<
-        string,
-        { court: string; city: string; count: number; sportMap: Record<string, number> }
-      > = {};
+  setLoading(true);
 
-      Object.entries(raw).forEach(([cityKey, sports]) => {
-        Object.entries(sports || {}).forEach(([sportKey, courtMap]) => {
-          Object.values(courtMap || {}).forEach((courtData) => {
-            const court = courtData.name || "Unknown Court";
-            const city = courtData.city || cityKey;
-            const sport = courtData.sport || sportKey;
-            const count = Number(courtData.count || 0);
-            const key = `${normalizeFilter(city)}:${normalizeFilter(court)}`;
+  try {
+    const snap = await get(ref(db, "courtSuggestions"));
 
-            if (!grouped[key]) {
-              grouped[key] = { court, city, count: 0, sportMap: {} };
-            }
-
-            grouped[key].count += count;
-            grouped[key].sportMap[sport] = (grouped[key].sportMap[sport] || 0) + count;
-          });
-        });
-      });
-
-      const list = Object.entries(grouped)
-        .map(([key, info]) => {
-          const sports = Object.entries(info.sportMap)
-            .sort((a, b) => b[1] - a[1])
-            .map(([sport]) => sport);
-          return {
-            key,
-            court: info.court,
-            city: info.city,
-            sport: sports[0] || "Any",
-            sports,
-            count: info.count,
-          };
-        })
-        .sort((a, b) => b.count - a.count);
-
-      setCourts(list);
-      setError(null);
-    } catch (err) {
-      console.error("Court leaderboard error:", err);
+    if (!snap.exists()) {
       setCourts([]);
-      setError("Failed to load courts");
-    } finally {
-      setLoading(false);
+      return;
     }
-  };
+
+    const raw = snap.val();
+
+    const list = Object.entries(raw).flatMap(
+      ([sportKey, courtsObj]: [string, any]) =>
+        Object.entries(courtsObj || {}).map(
+          ([courtKey, courtData]: [string, any]) => ({
+            key: `${sportKey}-${courtKey}`,
+            court: courtData.name || courtKey,
+            city: courtData.city || "Unknown",
+            sport: courtData.sport || sportKey,
+            sports: [courtData.sport || sportKey],
+            count: Number(courtData.count || 0),
+          })
+        )
+    );
+
+    list.sort((a, b) => b.count - a.count);
+
+    setCourts(list);
+    setError(null);
+  } catch (err) {
+    console.error("Court leaderboard error:", err);
+    setCourts([]);
+    setError("Failed to load courts");
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => {
     if (tab === "players") fetchTopPlayers();

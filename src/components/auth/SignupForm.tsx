@@ -9,7 +9,7 @@ import { auth, database, isFirebaseConfigured } from "@/lib/firebase";
 import { CITIES, mapFirebaseAuthError } from "@/lib/users";
 import { useToast } from "@/hooks/useToast";
 import { Button } from "@/components/ui/Button";
-
+import { updateLeaderboardEntry } from "@/lib/leaderboard";
 function isValidEmail(v: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 }
@@ -147,6 +147,7 @@ export function SignupForm() {
       }).catch(err => {
         console.error("Failed to write to DB:", err);
       });
+      await updateLeaderboardEntry(user.uid);
       
     } catch (err: unknown) {
       console.error('Signup error:', err);
@@ -201,7 +202,7 @@ export function SignupForm() {
           <div className="text-center space-y-6">
             <div className="text-6xl mb-4">📧</div>
             <h1 className="font-heading text-[28px] font-bold text-white">
-              Check your inbox!
+              Check your inbox(Spam too)!
             </h1>
             <p className="text-sm text-muted">
               We sent a verification link to {email}
@@ -270,7 +271,7 @@ export function SignupForm() {
                     onChange={(e) =>
                       setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))
                     }
-                    placeholder="9876543210"
+                    placeholder=""
                   />
                 </div>
               </Field>

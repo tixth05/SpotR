@@ -76,7 +76,7 @@ export function LoginForm() {
       await sendPasswordResetEmail(auth, resetEmail);
       setResetSent(true);
       setCountdown(60);
-      showToast("Reset email sent! Check your inbox.", "success");
+      showToast("Reset email sent! Check your inbox(Spam too).", "success");
     } catch {
       showToast("Could not send reset email. Check the address.", "error");
     } finally {

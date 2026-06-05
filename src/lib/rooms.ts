@@ -1,5 +1,5 @@
 import { ref, set, get, update, push, onValue } from "firebase/database";
-import { getFirebaseDatabase, isFirebaseConfigured } from "./firebase";
+import { auth, getFirebaseDatabase, isFirebaseConfigured } from "./firebase";
 import type { CompletedMatch, Room, Player, OutEvent, Sport } from "./types";
 
 export function generateRoomCode(): string {
@@ -46,13 +46,18 @@ export async function createRoom(
 
   if (hostUid) {
     const { saveUserRoom } = await import("./users");
-    await saveUserRoom(hostUid, code, {
-      sport,
-      createdAt: room.createdAt,
-      scoreA: 0,
-      scoreB: 0,
-      status: "waiting",
-    });
+    const currentUser = auth.currentUser?.uid;
+    if (currentUser && currentUser === hostUid) {
+      await saveUserRoom(hostUid, code, {
+        sport,
+        createdAt: room.createdAt,
+        scoreA: 0,
+        scoreB: 0,
+        status: "waiting",
+      });
+    } else {
+      console.warn(`Auth uid mismatch: cannot save userRoom for hostUid ${hostUid}`);
+    }
   }
 }
 

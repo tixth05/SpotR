@@ -4,9 +4,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
+import { getInitial, getAvatarColor } from '@/lib/utils';
 import { GetAppModal } from "@/components/ui/GetAppModal";
 import { useAuth } from "@/hooks/useAuth";
-
+import Image from "next/image";
 export function Header() {
   const router = useRouter();
   const pathname = usePathname();
@@ -18,7 +19,9 @@ export function Header() {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const displayName = profile?.name?.split(" ")[0] ?? guestName ?? user?.email?.split("@")[0] ?? "Player";
-  const avatarChar = profile?.name ? profile.name[0] : guestName ? guestName[0] : "?";
+  const avatarChar = getInitial(profile?.name ?? user?.email ?? "");
+  const avatarColor = getAvatarColor(profile?.name ?? user?.email ?? "");
+
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -64,7 +67,7 @@ export function Header() {
 
           {/* Logo (Left for all) */}
           <Link href="/" className="font-heading text-xl font-bold text-white transition-opacity hover:opacity-90 flex items-center gap-1.5">
-            SpotR
+            <Image src="/logo.png" alt="SpotR Logo" width={100} height={60} className="h-13 w-auto" />
           </Link>
 
           {/* DESKTOP LOGGED-IN: Center Nav */}
@@ -100,7 +103,7 @@ export function Header() {
               <div className="relative hidden md:block" ref={dropdownRef}>
                 <button type="button" onClick={() => setDropdownOpen(!dropdownOpen)} className="flex items-center gap-2 rounded-xl px-2 py-1 transition-colors hover:bg-white/5">
                   <span className="text-sm text-muted">{displayName}</span>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-sm font-bold text-navy uppercase">{avatarChar}</span>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white uppercase" style={{ backgroundColor: avatarColor }}>{avatarChar}</span>
                 </button>
                 {dropdownOpen && (
                   <div className="absolute right-0 top-full mt-2 w-56 overflow-hidden rounded-xl bg-card shadow-2xl border border-border transition-opacity duration-200">

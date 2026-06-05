@@ -145,7 +145,7 @@ const [displayElo, setDisplayElo] = useState(0);
   }
 
   return (
-    <PageShell maxWidth="max-w-4xl" centered={false} className="page-enter py-8 space-y-8">
+    <PageShell maxWidth="max-w-4xl" centered={false} className="page-enter pt-4 pb-8 space-y-6">
       {/* 1. Greeting Section */}
       <section className="text-center md:text-left space-y-1">
         <h1 className="font-heading text-[32px] md:text-[38px] font-bold text-white leading-tight">
