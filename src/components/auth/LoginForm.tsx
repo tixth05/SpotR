@@ -99,10 +99,11 @@ export function LoginForm() {
           <Link href="/" className="text-2xl text-muted hover:text-white">
             ←
           </Link>
-          <p className="flex-1 text-center text-sm font-semibold text-white">
-            🏟️ SpotR
-          </p>
-          <span className="w-6" />
+          <img 
+  src="/logo.png" 
+  alt="SpotR" 
+  style={{ height: 28, width: 'auto' }}
+/>
         </div>
 
         {resetSent ? (

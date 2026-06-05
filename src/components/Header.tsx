@@ -67,7 +67,11 @@ export function Header() {
 
           {/* Logo (Left for all) */}
           <Link href="/" className="font-heading text-xl font-bold text-white transition-opacity hover:opacity-90 flex items-center gap-1.5">
-            <Image src="/logo.png" alt="SpotR Logo" width={100} height={60} className="h-13 w-auto" />
+            <img 
+  src="/logo.png" 
+  alt="SpotR" 
+  style={{ height: 32, width: 'auto' }}
+/>
           </Link>
 
           {/* DESKTOP LOGGED-IN: Center Nav */}
@@ -140,7 +144,11 @@ export function Header() {
         <div className="space-y-6">
           {/* Header in Drawer */}
           <div className="flex items-center justify-between">
-            <span className="font-heading text-lg font-bold text-white">🏟️ SpotR</span>
+            <img 
+  src="/logo.png" 
+  alt="SpotR" 
+  style={{ height: 32, width: 'auto' }}
+/>
             <button onClick={() => setMenuOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-full bg-white/5 text-muted hover:text-white">✕</button>
           </div>
           {/* Drawer Content */}
