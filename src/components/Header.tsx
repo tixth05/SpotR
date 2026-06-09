@@ -114,9 +114,10 @@ export function Header() {
           <div className="ml-auto flex items-center gap-3">
 
             {/* DESKTOP LOGGED-OUT: nav links */}
+             {/* Changed this */}
             {!loggedIn && !loading && (
               <div className="hidden md:flex items-center gap-6">
-                <Link href="/#features" className="text-sm font-semibold text-muted transition-colors hover:text-white">Features</Link>
+                <Link href="/features" className="text-sm font-semibold text-muted transition-colors hover:text-white">Features</Link>
                 <Link href="/pricing" className={`text-sm font-semibold transition-colors hover:text-white ${pathname === "/pricing" ? "text-accent" : "text-muted"}`}>Pricing</Link>
                 <Link href="/login" className="rounded-xl border border-white/20 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/5">Login</Link>
                 <Link href="/signup" className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-navy transition-all hover:brightness-110">Sign Up</Link>
