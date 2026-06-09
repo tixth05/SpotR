@@ -64,13 +64,13 @@ export function LandingContent() {
         <style>{`
           .hero-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1.1fr 0.9fr;
             align-items: center;
             min-height: calc(100vh - 56px);
-            max-width: 1100px;
+            max-width: 1600px;
             margin: 0 auto;
             padding: 0 48px;
-            gap: 60px;
+            gap: 80px;
           }
 
           .hero-copy {
@@ -166,7 +166,7 @@ export function LandingContent() {
       >
         <div
           style={{
-            maxWidth: 1100,
+            maxWidth: 1600,
             margin: "0 auto",
             padding: "0 48px",
           }}

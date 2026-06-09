@@ -3,12 +3,14 @@
 
 import { format } from "date-fns";
 import { type CompletedMatch } from "@/lib/types";
+import { getUserMatchOutcome } from "@/lib/users";
 
 interface RecentMatchCardProps {
   match: CompletedMatch;
+  uid?: string;
 }
 
-export default function RecentMatchCard({ match }: RecentMatchCardProps) {
+export default function RecentMatchCard({ match, uid }: RecentMatchCardProps) {
   const {
     sport,
     courtName,
@@ -20,8 +22,8 @@ export default function RecentMatchCard({ match }: RecentMatchCardProps) {
     createdAt,
   } = match;
 
-  const result =
-    scoreA > scoreB ? "win" : scoreA < scoreB ? "loss" : "draw";
+  const resultStr = getUserMatchOutcome(match, uid);
+  const result = resultStr === "WIN" ? "win" : resultStr === "LOSS" ? "loss" : "draw";
   const badgeColor =
     result === "win"
       ? "bg-green-600"

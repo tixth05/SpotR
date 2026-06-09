@@ -101,6 +101,20 @@ export default function ProfilePage() {
     });
   }, [user]);
 
+  // Synchronize and recalculate stats client-side securely
+  useEffect(() => {
+    if (!user?.uid) return;
+    const syncStats = async () => {
+      try {
+        const { recalculateUserStats } = await import("@/lib/rooms");
+        await recalculateUserStats(user.uid);
+      } catch (err) {
+        console.error("STATS_SYNC_ERROR: Failed to sync user stats", err);
+      }
+    };
+    syncStats();
+  }, [user?.uid]);
+
   // Name inline save
   const handleSaveName = async () => {
     if (!user || !isFirebaseConfigured() || editName.trim().length < 2) {
@@ -114,6 +128,8 @@ export default function ProfilePage() {
       setHasNameChanged(false);
       showToast("Name updated successfully!", "success");
       await refreshProfile();
+      const { updateLeaderboardEntry } = await import("@/lib/leaderboard");
+      await updateLeaderboardEntry(user.uid);
     } catch (err) {
       showToast("Could not update name.", "error");
     } finally {
@@ -130,6 +146,8 @@ export default function ProfilePage() {
       await update(ref(db, `users/${user.uid}`), updatedFields);
       showToast("Profile settings updated!", "success");
       await refreshProfile();
+      const { updateLeaderboardEntry } = await import("@/lib/leaderboard");
+      await updateLeaderboardEntry(user.uid);
     } catch (err) {
       showToast("Could not update settings.", "error");
     } finally {
@@ -303,7 +321,7 @@ const avatarColor = getAvatarColor(liveProfile?.name || user?.email || "");
 
   if (loading || !isAuthenticated) {
     return (
-      <PageShell maxWidth="max-w-2xl">
+      <PageShell maxWidth="max-w-3xl">
         <div className="w-full space-y-6 py-8">
           <div className="flex flex-col items-center space-y-4">
             <Skeleton className="h-24 w-24 rounded-full" />
@@ -320,7 +338,7 @@ const avatarColor = getAvatarColor(liveProfile?.name || user?.email || "");
   }
 
   return (
-    <PageShell maxWidth="max-w-2xl" centered={false} className="page-enter pt-4 pb-8 space-y-6">
+    <PageShell maxWidth="max-w-3xl" centered={false} className="page-enter pb-6 space-y-6">
       <BackButton href="/dashboard" label="Dashboard" />
       {/* Title */}
       <div className="text-center space-y-1">

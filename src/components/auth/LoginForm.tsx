@@ -12,6 +12,7 @@ import { mapFirebaseAuthError } from "@/lib/users";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/useToast";
 import { Button } from "@/components/ui/Button";
+import { AuthLogo } from "@/components/auth/AuthLogo";
 
 const inputClass =
   "w-full rounded-xl border border-border bg-navy px-4 py-3 text-white outline-none transition-all placeholder:text-muted focus:border-accent focus:ring-1 focus:ring-accent";
@@ -95,16 +96,8 @@ export function LoginForm() {
   return (
     <div className="flex min-h-[calc(100vh-56px)] flex-col items-center justify-center bg-navy px-4 py-16">
       <div className="mx-auto w-full max-w-md rounded-3xl bg-card p-8">
-        <div className="mb-6 flex items-center">
-          <Link href="/" className="text-2xl text-muted hover:text-white">
-            ←
-          </Link>
-          <img 
-  src="/logo.png" 
-  alt="SpotR" 
-  style={{ height: 28, width: 'auto' }}
-/>
-        </div>
+        <AuthLogo />
+
 
         {resetSent ? (
           <div className="text-center space-y-6">
@@ -144,7 +137,7 @@ export function LoginForm() {
         ) : (
           <>
             <h1 className="font-heading text-[28px] font-bold text-white">
-              Welcome back 👋
+              Welcome back 
             </h1>
             <p className="mb-8 text-sm text-muted">Sign in to SpotR</p>
 

@@ -10,6 +10,8 @@ import { CITIES, mapFirebaseAuthError } from "@/lib/users";
 import { useToast } from "@/hooks/useToast";
 import { Button } from "@/components/ui/Button";
 import { updateLeaderboardEntry } from "@/lib/leaderboard";
+import { AuthLogo } from "@/components/auth/AuthLogo";
+
 function isValidEmail(v: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 }
@@ -108,12 +110,6 @@ export function SignupForm() {
     e.preventDefault();
     if (!canSubmit) return;
 
-    console.log('Firebase config check:', {
-      apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY ? 'loaded' : 'MISSING',
-      authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ? 'loaded' : 'MISSING',
-      databaseURL: process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL ? 'loaded' : 'MISSING',
-    });
-
     if (!isFirebaseConfigured()) {
       showToast("Firebase is not configured. Add keys to .env.local", "error");
       return;
@@ -188,15 +184,8 @@ export function SignupForm() {
   return (
     <div className="flex min-h-[calc(100vh-56px)] flex-col items-center justify-center bg-navy px-4 py-16">
       <div className="mx-auto w-full max-w-md rounded-3xl bg-card p-8">
-        <div className="mb-6 flex items-center">
-          <Link href="/" className="text-2xl text-muted hover:text-white">
-            ←
-          </Link>
-          <p className="flex-1 text-center text-sm font-semibold text-white">
-            🏟️ SpotR
-          </p>
-          <span className="w-6" />
-        </div>
+        <AuthLogo />
+
 
         {verifyMode ? (
           <div className="text-center space-y-6">

@@ -1,17 +1,20 @@
 import Link from "next/link";
+import Image from "next/image";
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <Link
       href="/"
-      className={`flex items-center gap-2 transition-all duration-200 hover:opacity-90 ${className}`}
+      className={`flex items-center transition-all duration-200 hover:opacity-90 ${className}`}
     >
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 text-lg">
-        🏟️
-      </span>
-      <span className="text-lg font-bold text-white tracking-tight">
-        SpotR
-      </span>
+      <Image
+        src="/logo.png"
+        alt="SPOTR"
+        width={180}
+        height={60}
+        className="logo-img h-8 w-auto"
+        priority
+      />
     </Link>
   );
 }

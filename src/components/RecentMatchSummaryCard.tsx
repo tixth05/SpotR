@@ -1,15 +1,16 @@
 import styles from './RecentMatchSummaryCard.module.css';
-import { getMatchResult, sportEmoji } from '@/lib/users';
+import { getUserMatchOutcome, sportEmoji } from '@/lib/users';
 import { sportLabel, type CompletedMatch } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 
 type Props = {
   match: CompletedMatch;
+  uid?: string;
 };
 
-export default function RecentMatchSummaryCard({ match }: Props) {
+export default function RecentMatchSummaryCard({ match, uid }: Props) {
   const router = useRouter();
-  const result = getMatchResult(match.scoreA, match.scoreB);
+  const result = getUserMatchOutcome(match, uid);
   const badgeColor =
     result === 'WIN'
       ? styles.winBadge

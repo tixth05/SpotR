@@ -21,81 +21,21 @@ import { openWhatsAppShare, joinRoomMessage } from "@/lib/whatsapp";
 import { useToast } from "@/hooks/useToast";
 import { useAuth } from "@/hooks/useAuth";
 
-// Utility to normalize generic keys (city, sport)
-const normalizeKey = (str: string) =>
-  str.toLowerCase().replace(/[^a-z0-9]/g, '');
-
-// Utility to normalize court name and provide display name
-const normalizeCourt = (name: string) => {
-  const trimmed = name.trim();
-  const key = trimmed
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, '');
-  const displayName = trimmed
-    .toLowerCase()
-    .split(' ')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-  return { key, displayName };
-};
-import { getUserProfile } from "@/lib/users";
-
-const VENUE_KEYWORDS = [
-  'court', 'courts', 'arena', 'arenas',
-  'turf', 'ground', 'grounds', 'club',
-  'academy', 'complex', 'stadium', 'centre',
-  'center', 'hall', 'park', 'sports',
-  'indoor', 'outdoor', 'facility', 'zone',
-  'field', 'pitch'
-];
-
-function stripVenueKeywords(name: string): string {
-  let result = name
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  VENUE_KEYWORDS.forEach((keyword) => {
-    const regex = new RegExp(`\\b${keyword}\\b`, 'gi');
-    result = result.replace(regex, '');
-  });
-
-  return result
-    .replace(/\s+/g, '')
-    .replace(/[^a-z0-9]/g, '')
-    .trim();
-}
-
-function isSameCourt(a: string, b: string): boolean {
-  const normA = a.toLowerCase()
-    .replace(/\s+/g, '')
-    .replace(/[^a-z0-9]/g, '');
-  const normB = b.toLowerCase()
-    .replace(/\s+/g, '')
-    .replace(/[^a-z0-9]/g, '');
-
-  if (normA === normB) return true;
-
-  const strippedA = stripVenueKeywords(a);
-  const strippedB = stripVenueKeywords(b);
-
-  if (strippedA === strippedB && strippedA.length >= 3) return true;
-
-  if (strippedA.length >= 4 && strippedB.length >= 4) {
-    if (strippedA.includes(strippedB) || strippedB.includes(strippedA)) {
-      return true;
-    }
-  }
-
-  return false;
-}
+import {
+  normalizeKey,
+  normalizeCourt,
+  isSameCourt,
+  getNormalizedCourtKey,
+} from "@/lib/courtUtils";
+import { getUserProfile, CITIES } from "@/lib/users";
 
 const saveCourt = async (city: string, sport: string, courtName: string) => {
   if (!courtName || courtName.trim().length < 2) return;
 
-  const { key, displayName } = normalizeCourt(courtName);
+  const key = getNormalizedCourtKey(courtName);
   if (!key || key.length < 2) return;
 
+  const { displayName } = normalizeCourt(courtName);
   const cityKey = normalizeKey(city);
   const sportKey = normalizeKey(sport);
 
@@ -117,6 +57,7 @@ const saveCourt = async (city: string, sport: string, courtName: string) => {
     };
   });
 };
+
 
 type Step = 1 | 2 | 3;
 
@@ -244,7 +185,7 @@ const checkFuzzyMatch = (input: string) => {
     const finalCourtName = courtName || courtSearch;
     try {
       const roomCode = await createUniqueRoomCode();
-      await createRoom(roomCode, sport, name.trim(), user.uid, finalCourtName.trim());
+      await createRoom(roomCode, sport, name.trim(), user.uid, finalCourtName.trim(), city);
       await saveCourt(city, sportLabel(sport), finalCourtName.trim());
       setCode(roomCode);
       setStep(3);
@@ -350,6 +291,21 @@ const checkFuzzyMatch = (input: string) => {
               error={nameError}
               autoFocus
             />
+            <span className="mb-1.5 mt-4 block text-sm text-muted">City</span>
+            <select
+              value={city}
+              onChange={(e) => {
+                setCity(e.target.value);
+              }}
+              className="w-full mb-4 rounded-2xl border border-white/10 bg-navy/50 px-4 py-3 text-white outline-none transition-all duration-200 focus:ring-2 focus:ring-accent/30"
+            >
+              <option value="">Select City</option>
+              {CITIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
             <span className="mb-1.5 mt-4 block text-sm text-muted">
               Court name
             </span>

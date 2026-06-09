@@ -20,7 +20,7 @@ export function JoinRoomFlow() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { showToast } = useToast();
-  const { profile, guestName } = useAuth();
+  const { user, profile, guestName } = useAuth();
   const [code, setCode] = useState(searchParams?.get("code") ?? "");
   const [shake, setShake] = useState(false);
   const [validating, setValidating] = useState(false);
@@ -90,7 +90,7 @@ export function JoinRoomFlow() {
     setNameError("");
     setLoading(true);
     try {
-      await addPlayer(code, playerName.trim());
+      await addPlayer(code, playerName.trim(), user?.uid);
       showToast("Joined match!", "success");
       router.push(`/match/${code}`);
     } catch {

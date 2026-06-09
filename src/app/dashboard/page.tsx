@@ -20,6 +20,7 @@ import { useToast } from "@/hooks/useToast";
 import { getFirebaseDatabase, isFirebaseConfigured } from "@/lib/firebase";
 import { getUserCompletedMatches } from '@/lib/rooms';
 import RecentMatchSummaryCard from '@/components/RecentMatchSummaryCard';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { getGreeting, getMatchResult, sportEmoji } from "@/lib/users";
 import { sportLabel, type CompletedMatch, type UserProfile } from "@/lib/types";
 
@@ -34,6 +35,7 @@ export default function DashboardPage() {
 // Recent matches state
 const [recentMatches, setRecentMatches] = useState<CompletedMatch[]>([]);
 const [recentLoading, setRecentLoading] = useState(true);
+const [recentError, setRecentError] = useState(false);
 const [displayMatchesPlayed, setDisplayMatchesPlayed] = useState(0);
 const [displayWins, setDisplayWins] = useState(0);
 const [displayElo, setDisplayElo] = useState(0);
@@ -49,8 +51,10 @@ const [displayElo, setDisplayElo] = useState(0);
       try {
         const data = await getUserCompletedMatches(user.uid);
         setRecentMatches(data.slice(0, 2));
+        setRecentError(false);
       } catch (e) {
-        console.error('Failed to fetch recent matches', e);
+        console.error('MATCH_HISTORY_ERROR: Failed to fetch recent matches', e);
+        setRecentError(true);
       } finally {
         setRecentLoading(false);
       }
@@ -68,6 +72,20 @@ const [displayElo, setDisplayElo] = useState(0);
         router.replace("/login");
       }
     }, [loading, isAuthenticated, isGuest, user, router, showToast]);
+
+  // Synchronize and recalculate stats client-side securely
+  useEffect(() => {
+    if (!user?.uid) return;
+    const syncStats = async () => {
+      try {
+        const { recalculateUserStats } = await import("@/lib/rooms");
+        await recalculateUserStats(user.uid);
+      } catch (err) {
+        console.error("STATS_SYNC_ERROR: Failed to sync user stats", err);
+      }
+    };
+    syncStats();
+  }, [user?.uid]);
 
   // Sync profile hook
   useEffect(() => {
@@ -127,7 +145,7 @@ const [displayElo, setDisplayElo] = useState(0);
 
   if (loading || !isAuthenticated) {
     return (
-      <PageShell maxWidth="max-w-4xl" centered={false}>
+      <PageShell maxWidth="max-w-[1600px]" centered={false}>
         <div className="w-full space-y-6 py-8">
           <div className="flex flex-col items-center md:items-start space-y-2">
             <Skeleton className="h-10 w-64 rounded-xl" />
@@ -145,7 +163,8 @@ const [displayElo, setDisplayElo] = useState(0);
   }
 
   return (
-    <PageShell maxWidth="max-w-4xl" centered={false} className="page-enter pt-4 pb-8 space-y-6">
+    <PageShell maxWidth="max-w-[1600px]" centered={false} className="page-enter pb-6 space-y-6">
+
       {/* 1. Greeting Section */}
       <section className="text-center md:text-left space-y-1">
         <h1 className="font-heading text-[32px] md:text-[38px] font-bold text-white leading-tight">
@@ -272,10 +291,27 @@ const [displayElo, setDisplayElo] = useState(0);
               </li>
             ))}
           </ul>
+        ) : recentError ? (
+          <ErrorState
+            title="Couldn't Load Recent Matches"
+            message="We hit a problem fetching your match history. Please try again."
+            onRetry={() => {
+              setRecentLoading(true);
+              setRecentError(false);
+              if (user?.uid) {
+                getUserCompletedMatches(user.uid)
+                  .then((data) => setRecentMatches(data.slice(0, 2)))
+                  .catch(() => setRecentError(true))
+                  .finally(() => setRecentLoading(false));
+              }
+            }}
+            showHomeLink={false}
+            icon="🎮"
+          />
         ) : recentMatches && recentMatches.length > 0 ? (
           <ul className="space-y-4">
             {recentMatches.map((match) => (
-              <RecentMatchSummaryCard key={match.code} match={match} />
+              <RecentMatchSummaryCard key={match.code} match={match} uid={user?.uid} />
             ))}
           </ul>
         ) : (
@@ -334,50 +370,3 @@ function StatCard({
   );
 }
 
-function RecentMatchCard({ match }: { match: CompletedMatch }) {
-  const result = getMatchResult(match.scoreA, match.scoreB);
-  const badgeColor =
-    result === "WIN"
-      ? "bg-accent/15 text-accent border border-accent/20"
-      : result === "LOSS"
-        ? "bg-red-500/15 text-red-400 border border-red-500/20"
-        : "bg-white/10 text-muted border border-white/10";
-  const badgeLabel =
-    result === "WIN" ? "Win" : result === "LOSS" ? "Loss" : "Draw";
-
-  return (
-    <li className="rounded-3xl border border-white/5 bg-card p-5 transition-all duration-300 hover:border-white/10 hover:shadow-lg">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <p className="font-semibold text-white flex items-center gap-1.5 text-sm">
-            <span>{sportEmoji(match.sport)}</span> 
-            <span>{sportLabel(match.sport)}</span>
-          </p>
-          <p className="text-xs text-muted">
-            📍 {match.courtName || "Court not specified"}
-          </p>
-        </div>
-        <div className="text-right space-y-1">
-          <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${badgeColor}`}>
-            {badgeLabel}
-          </span>
-          <p className="text-[10px] text-muted block">
-            {new Date(match.endedAt).toLocaleDateString("en-IN", {
-              month: "short",
-              day: "numeric",
-              year: "numeric"
-            })}
-          </p>
-        </div>
-      </div>
-      
-      <div className="mt-4 flex items-center justify-between bg-navy/35 rounded-xl px-4 py-2 border border-white/5">
-        <span className="text-xs font-semibold text-white">{match.teamAName}</span>
-        <span className="font-mono text-sm font-bold text-accent">
-          {match.scoreA} — {match.scoreB}
-        </span>
-        <span className="text-xs font-semibold text-white">{match.teamBName}</span>
-      </div>
-    </li>
-  );
-}

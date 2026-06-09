@@ -6,6 +6,14 @@ import { get, ref } from "firebase/database";
 import { database as db, isFirebaseConfigured } from "@/lib/firebase";
 import { useAuth } from "@/hooks/useAuth";
 import BackButton from "@/components/ui/BackButton";
+import { SPORTS, sportLabel } from "@/lib/types";
+import { ErrorState } from "@/components/ui/ErrorState";
+import {
+  getNormalizedCourtKey,
+  normalizeCourt,
+  formatCityDisplayName,
+  normalizeKey,
+} from "@/lib/courtUtils";
 
 type Tab = "players" | "active" | "courts";
 
@@ -39,8 +47,86 @@ interface CourtRow {
   count: number;
 }
 
-const normalizeFilter = (value: string) =>
-  value.toLowerCase().replace(/[^a-z0-9]/g, "");
+function chooseCanonicalName(
+  sportKey: string,
+  courtKey: string,
+  rawNames: string[],
+  officialNamesMap: Record<string, string>
+): string {
+  // Priority 1: Official name from database (suggestions)
+  const officialName = officialNamesMap[`${sportKey}-${courtKey}`];
+  if (officialName) return officialName;
+
+  // Count frequencies
+  const counts: Record<string, number> = {};
+  rawNames.forEach((name) => {
+    const trimmed = name.trim();
+    counts[trimmed] = (counts[trimmed] || 0) + 1;
+  });
+
+  // Find the most common name(s)
+  let maxCount = 0;
+  let candidates: string[] = [];
+  Object.entries(counts).forEach(([name, count]) => {
+    if (count > maxCount) {
+      maxCount = count;
+      candidates = [name];
+    } else if (count === maxCount) {
+      candidates.push(name);
+    }
+  });
+
+  if (candidates.length === 1) {
+    return candidates[0];
+  }
+
+  // Priority 3: First mixed-case or properly formatted name encountered among the candidates or rawNames
+  const isTitleCaseOrMixed = (s: string) => {
+    const cleaned = s.trim();
+    if (cleaned.length === 0) return false;
+    const hasLower = /[a-z]/.test(cleaned);
+    const hasUpper = /[A-Z]/.test(cleaned);
+    return hasLower && hasUpper;
+  };
+
+  for (const name of candidates) {
+    if (isTitleCaseOrMixed(name)) {
+      return name;
+    }
+  }
+
+  for (const name of rawNames) {
+    if (isTitleCaseOrMixed(name)) {
+      return name;
+    }
+  }
+
+  // Fallback: Title case formatting (similar to normalizeCourt)
+  return normalizeCourt(candidates[0] || "").displayName;
+}
+
+function chooseCanonicalCity(cities: string[]): string {
+  const validCities = cities
+    .map(c => c ? c.trim() : "")
+    .filter(c => {
+      const norm = normalizeKey(c);
+      return norm && norm !== "" && norm !== "—" && norm !== "unknown";
+    });
+
+  if (validCities.length === 0) return "—";
+
+  const counts: Record<string, { count: number; original: string }> = {};
+  validCities.forEach((city) => {
+    const key = normalizeKey(city);
+    if (!counts[key]) {
+      counts[key] = { count: 0, original: city };
+    }
+    counts[key].count += 1;
+  });
+
+  const sorted = Object.values(counts).sort((a, b) => b.count - a.count);
+  return formatCityDisplayName(sorted[0].original);
+}
 
 const rankLabel = (rank: number) => {
   if (rank === 1) return "🥇";
@@ -74,10 +160,10 @@ export default function Leaderboard() {
           return {
             ...p,
             name: nameSnap.exists() ? nameSnap.val() : "Anonymous",
-            city: userData.city || "Unknown",
+            city: userData.city ? formatCityDisplayName(userData.city) : "—",
           };
         } catch {
-          return { ...p, name: "Anonymous", city: "Unknown" };
+          return { ...p, name: "Anonymous", city: "—" };
         }
       })
     );
@@ -104,8 +190,8 @@ export default function Leaderboard() {
           return {
             uid,
             name: p.name || "Anonymous",
-            city: p.city || "Unknown",
-            sport: p.favouriteSport || p.favoriteSport || "Any",
+            city: p.city ? formatCityDisplayName(p.city) : "—",
+            sport: p.sport ? sportLabel(p.sport as any) || p.sport : "—",
             eloRating: typeof p.eloRating === "number" ? p.eloRating : 1000,
             matchesPlayed,
             wins,
@@ -187,46 +273,113 @@ export default function Leaderboard() {
   };
 
   const fetchTopCourts = async () => {
-  if (!isFirebaseConfigured()) return;
+    if (!isFirebaseConfigured()) return;
 
-  setLoading(true);
+    setLoading(true);
 
-  try {
-    const snap = await get(ref(db, "courtSuggestions"));
+    try {
+      // Fetch both matches and suggestions to resolve official names
+      const [snap, suggestionsSnap] = await Promise.all([
+        get(ref(db, "matches")),
+        get(ref(db, "courtSuggestions")),
+      ]);
 
-    if (!snap.exists()) {
+      if (!snap.exists()) {
+        setCourts([]);
+        return;
+      }
+
+      // Build official names lookup map (sportKey-courtKey -> name)
+      const officialNamesMap: Record<string, string> = {};
+      if (suggestionsSnap.exists()) {
+        const citiesData = suggestionsSnap.val();
+        Object.keys(citiesData).forEach((cityKey) => {
+          const sportsData = citiesData[cityKey];
+          Object.keys(sportsData).forEach((sportKey) => {
+            const courtsData = sportsData[sportKey];
+            Object.keys(courtsData).forEach((courtKey) => {
+              const courtObj = courtsData[courtKey];
+              if (courtObj && courtObj.name) {
+                const lookupKey = `${sportKey}-${courtKey}`;
+                officialNamesMap[lookupKey] = courtObj.name;
+              }
+            });
+          });
+        });
+      }
+
+      const all = snap.val() as Record<string, any>;
+      const groups: Record<
+        string,
+        {
+          courtKey: string;
+          sportKey: string;
+          sport: string;
+          count: number;
+          occurrences: string[];
+          cities: string[];
+        }
+      > = {};
+
+      Object.values(all).forEach((m) => {
+        if (!m.courtName) return;
+
+        const sportKey = normalizeKey(m.sport || "");
+        const courtKey = m.normalizedCourtName || getNormalizedCourtKey(m.courtName);
+
+        const groupKey = `${sportKey}-${courtKey}`;
+
+        if (!groups[groupKey]) {
+          groups[groupKey] = {
+            courtKey,
+            sportKey,
+            sport: m.sport || "—",
+            count: 0,
+            occurrences: [],
+            cities: [],
+          };
+        }
+
+        groups[groupKey].count += 1;
+        groups[groupKey].occurrences.push(m.courtName);
+        if (m.city) {
+          groups[groupKey].cities.push(m.city);
+        }
+      });
+
+      const list = Object.entries(groups).map(([groupKey, g]) => {
+        const resolvedCourt = chooseCanonicalName(
+          g.sportKey,
+          g.courtKey,
+          g.occurrences,
+          officialNamesMap
+        );
+
+        const resolvedCity = chooseCanonicalCity(g.cities);
+        const canonicalSport = sportLabel(g.sport);
+
+        return {
+          key: groupKey,
+          court: resolvedCourt,
+          city: resolvedCity,
+          sport: canonicalSport,
+          sports: [g.sport],
+          count: g.count,
+        };
+      });
+
+      list.sort((a, b) => b.count - a.count);
+
+      setCourts(list);
+      setError(null);
+    } catch (err) {
+      console.error("Court leaderboard error:", err);
       setCourts([]);
-      return;
+      setError("Failed to load courts");
+    } finally {
+      setLoading(false);
     }
-
-    const raw = snap.val();
-
-    const list = Object.entries(raw).flatMap(
-      ([sportKey, courtsObj]: [string, any]) =>
-        Object.entries(courtsObj || {}).map(
-          ([courtKey, courtData]: [string, any]) => ({
-            key: `${sportKey}-${courtKey}`,
-            court: courtData.name || courtKey,
-            city: courtData.city || "Unknown",
-            sport: courtData.sport || sportKey,
-            sports: [courtData.sport || sportKey],
-            count: Number(courtData.count || 0),
-          })
-        )
-    );
-
-    list.sort((a, b) => b.count - a.count);
-
-    setCourts(list);
-    setError(null);
-  } catch (err) {
-    console.error("Court leaderboard error:", err);
-    setCourts([]);
-    setError("Failed to load courts");
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
   useEffect(() => {
     if (tab === "players") fetchTopPlayers();
@@ -241,41 +394,44 @@ export default function Leaderboard() {
         : tab === "active"
           ? activePlayers.map((p) => p.city)
           : courts.map((c) => c.city);
-    return Array.from(new Set(values.filter(Boolean))).sort();
+    const formatted = values
+      .map((v) => formatCityDisplayName(v))
+      .filter((v) => v && v !== "—");
+    return Array.from(new Set(formatted)).sort();
   }, [activePlayers, courts, players, tab]);
 
+  // Sport filter: always use canonical SPORTS list, never derive from data
   const sportOptions = useMemo(() => {
-    const values =
-      tab === "players"
-        ? players.map((p) => p.sport)
-        : tab === "active"
-          ? activePlayers.flatMap((p) => p.sports)
-        : tab === "courts"
-          ? courts.flatMap((c) => c.sports)
-          : [];
-    return Array.from(new Set(values.filter(Boolean))).sort();
-  }, [courts, players, tab]);
+    return SPORTS.map((s) => s.label);
+  }, []);
 
   const filteredPlayers = players.filter((p) => {
-    const cityMatches = cityFilter === "all" || p.city === cityFilter;
+    const cityMatches =
+      cityFilter === "all" ||
+      normalizeKey(p.city) === normalizeKey(cityFilter);
     const sportMatches =
-      sportFilter === "all" || normalizeFilter(p.sport) === normalizeFilter(sportFilter);
+      sportFilter === "all" ||
+      normalizeKey(p.sport) === normalizeKey(sportFilter);
     return cityMatches && sportMatches;
   });
 
   const filteredActivePlayers = activePlayers.filter((p) => {
-    const cityMatches = cityFilter === "all" || p.city === cityFilter;
+    const cityMatches =
+      cityFilter === "all" ||
+      normalizeKey(p.city) === normalizeKey(cityFilter);
     const sportMatches =
       sportFilter === "all" ||
-      p.sports.some((sport) => normalizeFilter(sport) === normalizeFilter(sportFilter));
+      p.sports.some((sport) => normalizeKey(sport) === normalizeKey(sportFilter));
     return cityMatches && sportMatches;
   });
 
   const filteredCourts = courts.filter((c) => {
-    const cityMatches = cityFilter === "all" || c.city === cityFilter;
+    const cityMatches =
+      cityFilter === "all" ||
+      normalizeKey(c.city) === normalizeKey(cityFilter);
     const sportMatches =
       sportFilter === "all" ||
-      c.sports.some((sport) => normalizeFilter(sport) === normalizeFilter(sportFilter));
+      c.sports.some((sport) => normalizeKey(sport) === normalizeKey(sportFilter));
     return cityMatches && sportMatches;
   });
 
@@ -286,7 +442,7 @@ export default function Leaderboard() {
   };
 
   return (
-    <div className="page-enter mx-auto max-w-4xl p-4">
+    <div className="page-enter mx-auto max-w-[1600px] px-4 py-6">
       <BackButton href="/dashboard" label="Dashboard" />
       <h1 className="mb-4 text-2xl font-bold text-white">Leaderboard</h1>
 
@@ -339,7 +495,19 @@ export default function Leaderboard() {
       </div>
 
       {loading && <LoadingTable />}
-      {error && !loading && <p className="text-red-400">{error}</p>}
+      {error && !loading && (
+        <ErrorState
+          title="Couldn't Load Leaderboard"
+          message="We had trouble fetching this data. Please try again."
+          onRetry={() => {
+            if (tab === "players") fetchTopPlayers();
+            else if (tab === "active") fetchMostActive();
+            else fetchTopCourts();
+          }}
+          showHomeLink={false}
+          icon="🏆"
+        />
+      )}
 
       {tab === "players" && !loading && (
         filteredPlayers.length === 0 ? (

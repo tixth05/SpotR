@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 const footerColumns = [
   {
@@ -33,10 +34,19 @@ const footerColumns = [
 export function Footer() {
   return (
     <footer className="border-t border-border bg-navy py-10">
-      <div className="mx-auto max-w-6xl px-4">
+      <div className="mx-auto max-w-[1600px] px-4">
         <div className="grid gap-10 md:grid-cols-[1.2fr_repeat(3,1fr)]">
           <div>
-            <p className="font-heading text-xl font-bold text-white">SpotR</p>
+            <Link href="/" className="inline-block transition-opacity hover:opacity-90">
+              <Image
+                src="/logo.png"
+                alt="SPOTR"
+                width={180}
+                height={60}
+                className="logo-img h-9 w-auto"
+                priority
+              />
+            </Link>
             <p className="mt-2 max-w-xs text-sm italic text-muted">
               Play the Sport. We handle the ARGUMENTS.
             </p>

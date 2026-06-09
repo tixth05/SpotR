@@ -109,6 +109,29 @@ export function getMatchResult(
   return "DRAW";
 }
 
+export function getUserMatchOutcome(
+  match: import("./types").CompletedMatch,
+  uid?: string
+): "WIN" | "LOSS" | "DRAW" {
+  if (!uid) return "DRAW";
+
+  if (match.playerStats && match.players) {
+    const player = match.players.find((p) => p.uid === uid);
+    if (player && match.playerStats[player.name]) {
+      const stats = match.playerStats[player.name];
+      if (stats.wins > stats.losses) return "WIN";
+      if (stats.wins < stats.losses) return "LOSS";
+      return "DRAW";
+    }
+  }
+
+  if (match.hostUid === uid) {
+    return match.scoreA > match.scoreB ? "WIN" : match.scoreA < match.scoreB ? "LOSS" : "DRAW";
+  } else {
+    return match.scoreB > match.scoreA ? "WIN" : match.scoreB < match.scoreA ? "LOSS" : "DRAW";
+  }
+}
+
 export function sportEmoji(sport: Sport): string {
   const map: Record<Sport, string> = {
     pickleball: "🏓",

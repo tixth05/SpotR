@@ -3,11 +3,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { getInitial, getAvatarColor } from '@/lib/utils';
 import { GetAppModal } from "@/components/ui/GetAppModal";
 import { useAuth } from "@/hooks/useAuth";
-import Image from "next/image";
+
 export function Header() {
   const router = useRouter();
   const pathname = usePathname();
@@ -21,7 +22,6 @@ export function Header() {
   const displayName = profile?.name?.split(" ")[0] ?? guestName ?? user?.email?.split("@")[0] ?? "Player";
   const avatarChar = getInitial(profile?.name ?? user?.email ?? "");
   const avatarColor = getAvatarColor(profile?.name ?? user?.email ?? "");
-
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -39,6 +39,16 @@ export function Header() {
     setDropdownOpen(false);
   }, [pathname]);
 
+  // Lock body scroll when mobile menu is open
+  useEffect(() => {
+    if (menuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => { document.body.style.overflow = ""; };
+  }, [menuOpen]);
+
   const handleLogout = async () => {
     await signOutUser();
     setDropdownOpen(false);
@@ -51,41 +61,59 @@ export function Header() {
   return (
     <>
       <header className="fixed left-0 right-0 top-0 z-50 h-14 border-b border-border bg-navy/95 backdrop-blur-md">
-        <div className="relative mx-auto flex h-full max-w-6xl items-center justify-between px-4">
-          {/* MOBILE LOGGED-OUT: Hamburger LEFT of Logo */}
-          {!loading && !loggedIn && (
-            <button
-              onClick={() => setMenuOpen(!menuOpen)}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-white transition-colors hover:bg-white/10 md:hidden ml-2"
-              aria-label="Toggle Menu"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-              </svg>
-            </button>
-          )}
+        <div className="relative mx-auto flex h-full max-w-[1600px] items-center px-4 w-full">
 
-          {/* Logo (Left for all) */}
-          <Link href="/" className="font-heading text-xl font-bold text-white transition-opacity hover:opacity-90 flex items-center gap-1.5">
-            <img 
-  src="/logo.png" 
-  alt="SpotR" 
-  style={{ height: 32, width: 'auto' }}
-/>
+          {/* ── LEFT SLOT (mobile only) ───────────────────────────────── */}
+          <div className="flex w-10 items-center md:hidden">
+            {/* Logged-out: hamburger on the left */}
+            {!loading && !loggedIn && (
+              <button
+                onClick={() => setMenuOpen(!menuOpen)}
+                className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-white transition-colors hover:bg-white/10"
+                aria-label="Toggle Menu"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="h-6 w-6">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                </svg>
+              </button>
+            )}
+          </div>
+
+          {/* ── LOGO — absolutely centered on mobile, left-anchored on desktop ── */}
+          {/* On mobile: position absolute so it's always centred regardless of side controls */}
+          <Link
+            href="/"
+            className="
+              absolute left-1/2 -translate-x-1/2
+              md:static md:translate-x-0
+              transition-opacity hover:opacity-90
+              flex items-center
+            "
+            aria-label="SPOTR Home"
+          >
+            <Image
+              src="/logo.png"
+              alt="SPOTR"
+              width={180}
+              height={60}
+              className="logo-img h-8 w-auto"
+              priority
+            />
           </Link>
 
-          {/* DESKTOP LOGGED-IN: Center Nav */}
+          {/* ── DESKTOP CENTER NAV (logged-in) ──────────────────────── */}
           {loggedIn && !loading && (
-            <nav className="hidden md:flex items-center gap-6 text-sm font-semibold">
+            <nav className="hidden md:flex flex-1 items-center justify-center gap-6 text-sm font-semibold">
               <Link href="/features" className={`transition-colors hover:text-white ${pathname === "/features" ? "text-accent" : "text-muted"}`}>Features</Link>
               <Link href="/support" className={`transition-colors hover:text-white ${pathname === "/support" ? "text-accent" : "text-muted"}`}>Support</Link>
               <Link href="/pricing" className={`transition-colors hover:text-white ${pathname === "/pricing" ? "text-accent" : "text-muted"}`}>Pricing</Link>
             </nav>
           )}
 
-          {/* RIGHT SIDE SECTION */}
-          <div className="flex items-center gap-3">
-            {/* DESKTOP LOGGED-OUT: Links Right */}
+          {/* ── RIGHT SLOT ────────────────────────────────────────────── */}
+          <div className="ml-auto flex items-center gap-3">
+
+            {/* DESKTOP LOGGED-OUT: nav links */}
             {!loggedIn && !loading && (
               <div className="hidden md:flex items-center gap-6">
                 <Link href="/#features" className="text-sm font-semibold text-muted transition-colors hover:text-white">Features</Link>
@@ -95,19 +123,31 @@ export function Header() {
               </div>
             )}
 
-            {/* MOBILE LOGGED-OUT: Sign Up button on the right */}
+            {/* MOBILE LOGGED-OUT: Sign Up on the right */}
             {!loggedIn && !loading && (
-              <Link href="/signup" className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-navy transition-all hover:brightness-110 md:hidden">
+              <Link
+                href="/signup"
+                className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-navy transition-all hover:brightness-110 md:hidden"
+              >
                 Sign Up
               </Link>
             )}
 
-            {/* DESKTOP LOGGED-IN: Profile avatar and dropdown */}
+            {/* DESKTOP LOGGED-IN: Profile avatar + dropdown */}
             {loggedIn && !loading && (
               <div className="relative hidden md:block" ref={dropdownRef}>
-                <button type="button" onClick={() => setDropdownOpen(!dropdownOpen)} className="flex items-center gap-2 rounded-xl px-2 py-1 transition-colors hover:bg-white/5">
+                <button
+                  type="button"
+                  onClick={() => setDropdownOpen(!dropdownOpen)}
+                  className="flex items-center gap-2 rounded-xl px-2 py-1 transition-colors hover:bg-white/5"
+                >
                   <span className="text-sm text-muted">{displayName}</span>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white uppercase" style={{ backgroundColor: avatarColor }}>{avatarChar}</span>
+                  <span
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white uppercase"
+                    style={{ backgroundColor: avatarColor }}
+                  >
+                    {avatarChar}
+                  </span>
                 </button>
                 {dropdownOpen && (
                   <div className="absolute right-0 top-full mt-2 w-56 overflow-hidden rounded-xl bg-card shadow-2xl border border-border transition-opacity duration-200">
@@ -122,10 +162,14 @@ export function Header() {
               </div>
             )}
 
-            {/* MOBILE LOGGED-IN: Hamburger RIGHT of Header */}
+            {/* MOBILE LOGGED-IN: Hamburger on the right */}
             {loggedIn && !loading && (
-              <button onClick={() => setMenuOpen(!menuOpen)} className="absolute right-2 flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-white transition-colors hover:bg-white/10 md:hidden" aria-label="Toggle Menu">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+              <button
+                onClick={() => setMenuOpen(!menuOpen)}
+                className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-white transition-colors hover:bg-white/10 md:hidden"
+                aria-label="Toggle Menu"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="h-6 w-6">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                 </svg>
               </button>
@@ -134,24 +178,45 @@ export function Header() {
         </div>
       </header>
 
-      {/* MOBILE MENU DRAWER OVERLAY */}
-      {menuOpen && (
-        <div className="fixed inset-0 z-40 bg-navy/80 backdrop-blur-sm md:hidden" onClick={() => setMenuOpen(false)} />
-      )}
+      {/* ── MOBILE MENU BACKDROP ──────────────────────────────────────── */}
+      {/* z-[60] so it sits ABOVE the header (z-50) and the page content */}
+      <div
+        className={`fixed inset-0 z-[60] bg-navy/85 backdrop-blur-md transition-opacity duration-300 md:hidden ${
+          menuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
+        onClick={() => setMenuOpen(false)}
+      />
 
-      {/* MOBILE MENU DRAWER */}
-      <div className={`fixed bottom-0 top-0 z-50 w-72 bg-card border-border p-6 shadow-2xl transition-all duration-300 md:hidden flex flex-col justify-between ${loggedIn ? `right-0 border-l ${menuOpen ? "translate-x-0" : "translate-x-full"}` : `left-0 border-r ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}`}>
+      {/* ── MOBILE MENU DRAWER ────────────────────────────────────────── */}
+      <div
+        className={`fixed bottom-0 top-0 z-[70] w-72 bg-card p-6 shadow-2xl transition-transform duration-300 ease-out md:hidden flex flex-col justify-between ${
+          loggedIn
+            ? `right-0 border-l border-border ${menuOpen ? "translate-x-0" : "translate-x-full"}`
+            : `left-0 border-r border-border ${menuOpen ? "translate-x-0" : "-translate-x-full"}`
+        }`}
+      >
         <div className="space-y-6">
-          {/* Header in Drawer */}
+          {/* Drawer logo header */}
           <div className="flex items-center justify-between">
-            <img 
-  src="/logo.png" 
-  alt="SpotR" 
-  style={{ height: 32, width: 'auto' }}
-/>
-            <button onClick={() => setMenuOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-full bg-white/5 text-muted hover:text-white">✕</button>
+            <Image
+              src="/logo.png"
+              alt="SPOTR"
+              width={180}
+              height={60}
+              className="logo-img h-8 w-auto"
+            />
+            <button
+              onClick={() => setMenuOpen(false)}
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/5 text-muted hover:text-white transition-colors"
+              aria-label="Close menu"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-4 w-4">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
-          {/* Drawer Content */}
+
+          {/* Drawer nav */}
           <nav className="flex flex-col gap-4">
             {loggedIn ? (
               <>
@@ -184,9 +249,13 @@ export function Header() {
             )}
           </nav>
         </div>
-        {/* Get The App - Waitlist trigger at the bottom of both menus */}
+
+        {/* Get The App */}
         <div className="pt-6 border-t border-border/50">
-          <button onClick={() => { setMenuOpen(false); setAppModalOpen(true); }} className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 py-3 text-sm font-semibold text-white transition-all hover:brightness-110 active:scale-95 shadow-md">
+          <button
+            onClick={() => { setMenuOpen(false); setAppModalOpen(true); }}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 py-3 text-sm font-semibold text-white transition-all hover:brightness-110 active:scale-95 shadow-md"
+          >
             <span>Get the App</span>
             <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Soon</span>
           </button>
@@ -198,4 +267,3 @@ export function Header() {
     </>
   );
 }
-

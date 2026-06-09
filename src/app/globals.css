@@ -260,3 +260,16 @@ textarea:focus {
     transition-duration: 0.01ms !important;
   }
 }
+
+/**
+ * logo-img: applies mix-blend-mode:screen so the logo's dark navy
+ * background vanishes against any dark container, making it look
+ * natively integrated rather than a pasted rectangle.
+ * Use on every <img> / <Image> rendering logo.png.
+ */
+.logo-img {
+  mix-blend-mode: screen;
+  /* Prevent layout shift — reserve space while loading */
+  display: block;
+}
+

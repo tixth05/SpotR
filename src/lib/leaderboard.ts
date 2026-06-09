@@ -5,6 +5,7 @@ import type { UserProfile } from '@/lib/types';
 export interface LeaderboardEntry {
   name: string;
   city: string;
+  sport: string;
   eloRating: number;
   matchesPlayed: number;
   wins: number;
@@ -21,6 +22,7 @@ export async function updateLeaderboardEntry(uid: string): Promise<void> {
     const entry: LeaderboardEntry = {
       name: user.name || 'Anonymous',
       city: user.city || '',
+      sport: (user as any).favoriteSport || (user as any).favouriteSport || '',
       eloRating: typeof user.eloRating === 'number' ? user.eloRating : 1000,
       matchesPlayed: typeof user.matchesPlayed === 'number' ? user.matchesPlayed : 0,
       wins: typeof user.wins === 'number' ? user.wins : 0,
