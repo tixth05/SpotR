@@ -14,11 +14,15 @@ import type { CompletedMatch } from "@/lib/types";
 
 type MatchHistoryTab = "all" | "wins" | "losses";
 
+import { GuestUpgradeGuard } from "@/components/auth/GuestUpgradeGuard";
+
 export default function MatchHistoryPage() {
   return (
-    <Suspense fallback={<MatchHistoryLoading />}>
-      <MatchHistoryContent />
-    </Suspense>
+    <GuestUpgradeGuard featureName="Match History">
+      <Suspense fallback={<MatchHistoryLoading />}>
+        <MatchHistoryContent />
+      </Suspense>
+    </GuestUpgradeGuard>
   );
 }
 

@@ -13,6 +13,7 @@ import { isFirebaseConfigured } from "@/lib/firebase";
 import { sportLabel, type Room } from "@/lib/types";
 import { useToast } from "@/hooks/useToast";
 import { useAuth } from "@/hooks/useAuth";
+import { GuestUpgradeBanner } from "@/components/ui/GuestUpgradeBanner";
 
 type Phase = "code" | "preview" | "name";
 
@@ -106,6 +107,8 @@ export function JoinRoomFlow() {
         <BackButton href="/" />
         <h1 className="text-xl font-bold">Join Match</h1>
       </header>
+
+      <GuestUpgradeBanner />
 
       {configError && (
         <p className="mb-4 rounded-2xl bg-red-500/10 px-4 py-3 text-sm text-red-400">

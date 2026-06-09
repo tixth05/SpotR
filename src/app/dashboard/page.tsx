@@ -23,15 +23,23 @@ import RecentMatchSummaryCard from '@/components/RecentMatchSummaryCard';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { getGreeting, getMatchResult, sportEmoji } from "@/lib/users";
 import { sportLabel, type CompletedMatch, type UserProfile } from "@/lib/types";
+import { GuestUpgradeGuard } from "@/components/auth/GuestUpgradeGuard";
 
 export default function DashboardPage() {
+  return (
+    <GuestUpgradeGuard featureName="Dashboard">
+      <DashboardContent />
+    </GuestUpgradeGuard>
+  );
+}
+
+function DashboardContent() {
   const router = useRouter();
   const { showToast } = useToast();
   const { user, profile, loading, isGuest, isAuthenticated } = useAuth();
   
   const [liveProfile, setLiveProfile] = useState<UserProfile | null>(profile);
   const [mounted, setMounted] = useState(false);
-  const redirectedRef = useRef(false);
 // Recent matches state
 const [recentMatches, setRecentMatches] = useState<CompletedMatch[]>([]);
 const [recentLoading, setRecentLoading] = useState(true);
@@ -61,17 +69,6 @@ const [displayElo, setDisplayElo] = useState(0);
     };
     fetchRecent();
   }, [user?.uid]);
-
-    useEffect(() => {
-      if (loading) return;
-      if (!isAuthenticated && !redirectedRef.current) {
-        redirectedRef.current = true;
-        if (isGuest || !user) {
-          showToast("Please sign in to access your dashboard.", "info");
-        }
-        router.replace("/login");
-      }
-    }, [loading, isAuthenticated, isGuest, user, router, showToast]);
 
   // Synchronize and recalculate stats client-side securely
   useEffect(() => {

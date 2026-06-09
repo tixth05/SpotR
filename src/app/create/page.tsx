@@ -1,5 +1,10 @@
 import { CreateRoomFlow } from "@/components/create/CreateRoomFlow";
+import { GuestUpgradeGuard } from "@/components/auth/GuestUpgradeGuard";
 
 export default function CreatePage() {
-  return <CreateRoomFlow />;
+  return (
+    <GuestUpgradeGuard featureName="Create Match">
+      <CreateRoomFlow />
+    </GuestUpgradeGuard>
+  );
 }

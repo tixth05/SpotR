@@ -19,9 +19,9 @@ export function Header() {
 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const displayName = profile?.name?.split(" ")[0] ?? guestName ?? user?.email?.split("@")[0] ?? "Player";
-  const avatarChar = getInitial(profile?.name ?? user?.email ?? "");
-  const avatarColor = getAvatarColor(profile?.name ?? user?.email ?? "");
+  const displayName = isGuest ? (guestName ? `${guestName} (Guest)` : "Guest") : (profile?.name?.split(" ")[0] ?? user?.email?.split("@")[0] ?? "Player");
+  const avatarChar = getInitial(isGuest ? (guestName ?? "Guest") : (profile?.name ?? user?.email ?? ""));
+  const avatarColor = getAvatarColor(isGuest ? (guestName ?? "Guest") : (profile?.name ?? user?.email ?? ""));
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -104,7 +104,11 @@ export function Header() {
           {/* ── DESKTOP CENTER NAV (logged-in) ──────────────────────── */}
           {loggedIn && !loading && (
             <nav className="hidden md:flex flex-1 items-center justify-center gap-6 text-sm font-semibold">
-              <Link href="/features" className={`transition-colors hover:text-white ${pathname === "/features" ? "text-accent" : "text-muted"}`}>Features</Link>
+              {isGuest ? (
+                <Link href="/leaderboard" className={`transition-colors hover:text-white ${pathname === "/leaderboard" ? "text-accent" : "text-muted"}`}>Leaderboard</Link>
+              ) : (
+                <Link href="/features" className={`transition-colors hover:text-white ${pathname === "/features" ? "text-accent" : "text-muted"}`}>Features</Link>
+              )}
               <Link href="/support" className={`transition-colors hover:text-white ${pathname === "/support" ? "text-accent" : "text-muted"}`}>Support</Link>
               <Link href="/pricing" className={`transition-colors hover:text-white ${pathname === "/pricing" ? "text-accent" : "text-muted"}`}>Pricing</Link>
             </nav>
@@ -118,6 +122,7 @@ export function Header() {
             {!loggedIn && !loading && (
               <div className="hidden md:flex items-center gap-6">
                 <Link href="/features" className="text-sm font-semibold text-muted transition-colors hover:text-white">Features</Link>
+                <Link href="/leaderboard" className={`text-sm font-semibold transition-colors hover:text-white ${pathname === "/leaderboard" ? "text-accent" : "text-muted"}`}>Leaderboard</Link>
                 <Link href="/pricing" className={`text-sm font-semibold transition-colors hover:text-white ${pathname === "/pricing" ? "text-accent" : "text-muted"}`}>Pricing</Link>
                 <Link href="/login" className="rounded-xl border border-white/20 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/5">Login</Link>
                 <Link href="/signup" className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-navy transition-all hover:brightness-110">Sign Up</Link>
@@ -136,30 +141,41 @@ export function Header() {
 
             {/* DESKTOP LOGGED-IN: Profile avatar + dropdown */}
             {loggedIn && !loading && (
-              <div className="relative hidden md:block" ref={dropdownRef}>
-                <button
-                  type="button"
-                  onClick={() => setDropdownOpen(!dropdownOpen)}
-                  className="flex items-center gap-2 rounded-xl px-2 py-1 transition-colors hover:bg-white/5"
-                >
-                  <span className="text-sm text-muted">{displayName}</span>
-                  <span
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white uppercase"
-                    style={{ backgroundColor: avatarColor }}
+              <div className="flex items-center gap-4">
+                <div className="relative hidden md:block" ref={dropdownRef}>
+                  <button
+                    type="button"
+                    onClick={() => setDropdownOpen(!dropdownOpen)}
+                    className="flex items-center gap-2 rounded-xl px-2 py-1 transition-colors hover:bg-white/5"
                   >
-                    {avatarChar}
-                  </span>
-                </button>
-                {dropdownOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-56 overflow-hidden rounded-xl bg-card shadow-2xl border border-border transition-opacity duration-200">
-                    <Link href="/profile" onClick={() => setDropdownOpen(false)} className="block px-4 py-3 text-sm text-white hover:bg-white/5 transition-colors">Profile</Link>
-                    <Link href="/dashboard" onClick={() => setDropdownOpen(false)} className="block px-4 py-3 text-sm text-white hover:bg-white/5 transition-colors border-t border-border/50">Dashboard</Link>
-                    <Link href="/leaderboard" onClick={() => setDropdownOpen(false)} className="block px-4 py-3 text-sm text-white hover:bg-white/5 transition-colors border-t border-border/50">Leaderboard</Link>
-                    <Link href="/match-history" onClick={() => setDropdownOpen(false)} className="block px-4 py-3 text-sm text-white hover:bg-white/5 transition-colors border-t border-border/50">Match History</Link>
-                    <div className="h-px bg-border" />
-                    <button type="button" onClick={handleLogout} className="block w-full px-4 py-3 text-left text-sm text-red-400 hover:bg-white/5 transition-colors">Logout</button>
-                  </div>
-                )}
+                    <span className="text-sm text-muted">{displayName}</span>
+                    <span
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white uppercase"
+                      style={{ backgroundColor: avatarColor }}
+                    >
+                      {avatarChar}
+                    </span>
+                  </button>
+                  {dropdownOpen && (
+                    <div className="absolute right-0 top-full mt-2 w-56 overflow-hidden rounded-xl bg-card shadow-2xl border border-border transition-opacity duration-200">
+                      {isGuest ? (
+                        <>
+                          <Link href="/signup" onClick={() => setDropdownOpen(false)} className="block px-4 py-3 text-sm text-white hover:bg-white/5 transition-colors">Create Account</Link>
+                          <Link href="/leaderboard" onClick={() => setDropdownOpen(false)} className="block px-4 py-3 text-sm text-white hover:bg-white/5 transition-colors border-t border-border/50">Leaderboard</Link>
+                        </>
+                      ) : (
+                        <>
+                          <Link href="/profile" onClick={() => setDropdownOpen(false)} className="block px-4 py-3 text-sm text-white hover:bg-white/5 transition-colors">Profile</Link>
+                          <Link href="/dashboard" onClick={() => setDropdownOpen(false)} className="block px-4 py-3 text-sm text-white hover:bg-white/5 transition-colors border-t border-border/50">Dashboard</Link>
+                          <Link href="/leaderboard" onClick={() => setDropdownOpen(false)} className="block px-4 py-3 text-sm text-white hover:bg-white/5 transition-colors border-t border-border/50">Leaderboard</Link>
+                          <Link href="/match-history" onClick={() => setDropdownOpen(false)} className="block px-4 py-3 text-sm text-white hover:bg-white/5 transition-colors border-t border-border/50">Match History</Link>
+                        </>
+                      )}
+                      <div className="h-px bg-border" />
+                      <button type="button" onClick={handleLogout} className="block w-full px-4 py-3 text-left text-sm text-red-400 hover:bg-white/5 transition-colors border-t border-border/50">Logout</button>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
@@ -217,14 +233,41 @@ export function Header() {
             </button>
           </div>
 
+          {/* Guest profile card or regular profile card at the top of drawer */}
+          {loggedIn && !loading && (
+            <div className="rounded-2xl bg-navy/60 p-4 border border-border/50 flex items-center gap-3">
+              <span
+                className="flex h-10 w-10 items-center justify-center rounded-full text-base font-bold text-white uppercase shrink-0"
+                style={{ backgroundColor: avatarColor }}
+              >
+                {avatarChar}
+              </span>
+              <div className="overflow-hidden min-w-0">
+                <p className="text-sm font-semibold text-white truncate">{displayName}</p>
+                <p className="text-[10px] text-muted tracking-wider uppercase font-semibold">
+                  {isGuest ? "Guest Player" : "Registered User"}
+                </p>
+              </div>
+              {isGuest && (
+                <Link
+                  href="/signup"
+                  onClick={() => setMenuOpen(false)}
+                  className="ml-auto rounded-lg bg-orange-500 hover:bg-orange-600 px-3 py-1.5 text-[10px] font-bold text-white transition-all shadow-md shrink-0 text-center"
+                >
+                  Upgrade
+                </Link>
+              )}
+            </div>
+          )}
+
           {/* Drawer nav */}
           <nav className="flex flex-col gap-4">
             {loggedIn ? (
               <>
                 <div className="flex flex-col gap-3 py-2">
-                  <Link href="/dashboard" className={`text-base font-semibold transition-colors ${pathname === "/dashboard" ? "text-accent" : "text-white"}`}>Dashboard</Link>
-                  <Link href="/match-history" className={`text-base font-semibold transition-colors ${pathname === "/match-history" ? "text-accent" : "text-white"}`}>Match History</Link>
-                  <Link href="/create" className={`text-base font-semibold transition-colors ${pathname === "/create" ? "text-accent" : "text-white"}`}>Create Match</Link>
+                  <Link href="/dashboard" className={`text-base font-semibold transition-colors ${pathname === "/dashboard" ? "text-accent" : "text-white"}`}>{isGuest ? "🔒 Dashboard" : "Dashboard"}</Link>
+                  <Link href="/match-history" className={`text-base font-semibold transition-colors ${pathname === "/match-history" ? "text-accent" : "text-white"}`}>{isGuest ? "🔒 Match History" : "Match History"}</Link>
+                  <Link href="/create" className={`text-base font-semibold transition-colors ${pathname === "/create" ? "text-accent" : "text-white"}`}>{isGuest ? "🔒 Create Match" : "Create Match"}</Link>
                   <Link href="/join" className={`text-base font-semibold transition-colors ${pathname === "/join" ? "text-accent" : "text-white"}`}>Join Match</Link>
                   <Link href="/leaderboard" className={`text-base font-semibold transition-colors ${pathname === "/leaderboard" ? "text-accent" : "text-white"}`}>Leaderboard</Link>
                   <Link href="/pricing" className={`text-base font-semibold transition-colors ${pathname === "/pricing" ? "text-accent" : "text-white"}`}>Pricing</Link>
@@ -232,7 +275,7 @@ export function Header() {
                 <div className="border-t border-border/50 my-2" />
                 <div className="space-y-3">
                   <p className="text-xs font-semibold uppercase tracking-wider text-muted font-mono">Account</p>
-                  <Link href="/profile" className={`block text-base font-semibold transition-colors ${pathname === "/profile" ? "text-accent" : "text-white"}`}>Profile</Link>
+                  <Link href="/profile" className={`block text-base font-semibold transition-colors ${pathname === "/profile" ? "text-accent" : "text-white"}`}>{isGuest ? "🔒 Profile" : "Profile"}</Link>
                   <Link href="/support" className="block text-base font-semibold text-white transition-colors hover:text-accent">Support</Link>
                   <button onClick={handleLogout} className="block w-full text-left text-base font-semibold text-red-500 transition-colors hover:text-red-400 mt-2">Logout</button>
                 </div>
@@ -242,6 +285,7 @@ export function Header() {
                 <Link href="/" className="text-base font-semibold text-white">Home</Link>
                 <Link href="/create" className="text-base font-semibold text-white">Create Match</Link>
                 <Link href="/join" className="text-base font-semibold text-white">Join Match</Link>
+                <Link href="/leaderboard" className="text-base font-semibold text-white">Leaderboard</Link>
                 <Link href="/#features" className="text-base font-semibold text-white">Features</Link>
                 <Link href="/pricing" className="text-base font-semibold text-white">Pricing</Link>
                 <div className="border-t border-border/50 my-2" />

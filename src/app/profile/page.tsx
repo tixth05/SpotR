@@ -14,8 +14,17 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { auth, getFirebaseDatabase, isFirebaseConfigured } from "@/lib/firebase";
 import { CITIES } from "@/lib/users";
 import { UserProfile } from "@/lib/types";
+import { GuestUpgradeGuard } from "@/components/auth/GuestUpgradeGuard";
 
 export default function ProfilePage() {
+  return (
+    <GuestUpgradeGuard featureName="Profile">
+      <ProfileContent />
+    </GuestUpgradeGuard>
+  );
+}
+
+function ProfileContent() {
   const router = useRouter();
   const { showToast } = useToast();
   const { user, profile, loading, isGuest, isAuthenticated, refreshProfile } = useAuth();
@@ -43,7 +52,6 @@ export default function ProfilePage() {
   const [resetLoading, setResetLoading] = useState(false);
   const [removingAvatar, setRemovingAvatar] = useState(false);
   const [avatarUploading, setAvatarUploading] = useState(false);
-  const redirectedRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Remove profile photo
@@ -65,16 +73,6 @@ export default function ProfilePage() {
       setRemovingAvatar(false);
     }
   };
-
-  // Auth Protection
-  useEffect(() => {
-    if (loading) return;
-    if (!isAuthenticated && !redirectedRef.current) {
-      redirectedRef.current = true;
-      showToast("Please sign in to access your profile.", "info");
-      router.replace("/login");
-    }
-  }, [loading, isAuthenticated, router, showToast]);
 
   // Sync state with profile hook
   useEffect(() => {

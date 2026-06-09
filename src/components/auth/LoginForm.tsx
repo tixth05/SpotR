@@ -34,6 +34,7 @@ export function LoginForm() {
   
   const [guestModal, setGuestModal] = useState(false);
   const [guestNickname, setGuestNickname] = useState("");
+  const [guestStep, setGuestStep] = useState<'nickname' | 'limitations'>('nickname');
 
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
@@ -85,12 +86,16 @@ export function LoginForm() {
     }
   };
 
-  const handleGuest = () => {
+  const handleNextStep = () => {
     if (!guestNickname.trim()) return;
+    setGuestStep('limitations');
+  };
+
+  const handleFinishGuestFlow = (target: "/join" | "/signup") => {
     signInGuest(guestNickname.trim());
     showToast(`Playing as ${guestNickname.trim()}`, "info");
     setGuestModal(false);
-    router.push("/join");
+    router.push(target);
   };
 
   return (
@@ -213,8 +218,8 @@ export function LoginForm() {
               <div className="h-px flex-1 bg-border" />
             </div>
 
-            <Button variant="outline" fullWidth onClick={() => setGuestModal(true)}>
-              Continue as Guest
+            <Button variant="outline" fullWidth onClick={() => { setGuestModal(true); setGuestStep('nickname'); }}>
+              Join as Guest
             </Button>
 
             <p className="mt-6 text-center text-sm text-muted">
@@ -229,36 +234,105 @@ export function LoginForm() {
 
       {guestModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-          <div className="w-full max-w-sm rounded-2xl bg-card p-6">
-            <h2 className="font-heading text-lg font-bold text-white">
-              Choose a nickname
-            </h2>
-            <p className="mb-4 text-sm text-muted">
-              Guests can join matches but cannot create rooms.
-            </p>
-            <input
-              className={inputClass}
-              value={guestNickname}
-              onChange={(e) => setGuestNickname(e.target.value)}
-              placeholder="Your nickname"
-              autoFocus
-            />
-            <div className="mt-4 flex gap-3">
-              <Button
-                variant="secondary"
-                fullWidth
-                onClick={() => setGuestModal(false)}
-              >
-                Cancel
-              </Button>
-              <Button
-                fullWidth
-                disabled={!guestNickname.trim()}
-                onClick={handleGuest}
-              >
-                Continue
-              </Button>
-            </div>
+          <div className="w-full max-w-sm rounded-2xl bg-card p-6 border border-border shadow-2xl animate-fade-in">
+            {guestStep === 'nickname' ? (
+              <>
+                <h2 className="font-heading text-lg font-bold text-white mb-2">
+                  Choose a nickname
+                </h2>
+                <p className="mb-4 text-sm text-muted">
+                  Guests can join matches but cannot create rooms.
+                </p>
+                <input
+                  className={inputClass}
+                  value={guestNickname}
+                  onChange={(e) => setGuestNickname(e.target.value)}
+                  placeholder="Your nickname"
+                  autoFocus
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && guestNickname.trim()) {
+                      handleNextStep();
+                    }
+                  }}
+                />
+                <div className="mt-4 flex gap-3">
+                  <Button
+                    variant="secondary"
+                    className="flex-1"
+                    onClick={() => setGuestModal(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    className="flex-1"
+                    disabled={!guestNickname.trim()}
+                    onClick={handleNextStep}
+                  >
+                    Continue
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <>
+                <h2 className="font-heading text-lg font-bold text-white mb-2">
+                  Playing as Guest
+                </h2>
+                <p className="text-sm text-muted mb-4">
+                  Welcome, <span className="font-bold text-white">{guestNickname.trim()}</span>!
+                </p>
+
+                <div className="space-y-4 rounded-xl bg-navy/50 p-4 border border-border/50 text-sm mb-6">
+                  <div>
+                    <div className="flex items-center gap-2 text-green-400 font-semibold mb-1">
+                      <span>✓</span>
+                      <span>Join matches</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-green-400 font-semibold">
+                      <span>✓</span>
+                      <span>View leaderboards</span>
+                    </div>
+                  </div>
+
+                  <div className="border-t border-border/50 pt-3">
+                    <p className="text-muted font-medium mb-2">Create an account to:</p>
+                    <ul className="space-y-1.5 text-muted pl-1">
+                      <li className="flex items-center gap-2">
+                        <span className="text-accent">•</span>
+                        <span>Track ELO</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <span className="text-accent">•</span>
+                        <span>Save match history</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <span className="text-accent">•</span>
+                        <span>Host matches</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <span className="text-accent">•</span>
+                        <span>Build your profile</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <Button
+                    fullWidth
+                    onClick={() => handleFinishGuestFlow("/join")}
+                  >
+                    Join Match
+                  </Button>
+                  <Button
+                    variant="outline"
+                    fullWidth
+                    onClick={() => handleFinishGuestFlow("/signup")}
+                  >
+                    Create Free Account
+                  </Button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

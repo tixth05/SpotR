@@ -10,6 +10,7 @@ import { database, getFirebaseDatabase, isFirebaseConfigured } from "@/lib/fireb
 import { sportLabel, type CompletedMatch, type OutEvent } from "@/lib/types";
 import { computePlayerSessionStats } from "@/lib/rooms";
 import { useAuth } from "@/hooks/useAuth";
+import { GuestUpgradeBanner } from "@/components/ui/GuestUpgradeBanner";
 
 function formatDuration(start: number, end: number) {
   const totalMinutes = Math.max(1, Math.round((end - start) / 60000));
@@ -32,7 +33,8 @@ export function SummaryScreen({ code }: { code: string }) {
   const [match, setMatch] = useState<CompletedMatch | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<SummaryTab>("scoreboard");
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
+  const [showUpgradePrompt, setShowUpgradePrompt] = useState(true);
 
   useEffect(() => {
     if (!isFirebaseConfigured()) {
@@ -110,6 +112,58 @@ export function SummaryScreen({ code }: { code: string }) {
       <PageShell maxWidth="max-w-[1600px]" className="page-enter px-5 py-8 space-y-8">
         <BackButton href="/match-history" label="Match History" />
         
+        <GuestUpgradeBanner />
+
+        {isGuest && showUpgradePrompt && (
+          <div className="rounded-3xl border border-accent/20 bg-gradient-to-br from-card to-accent/5 p-6 md:p-8 text-center space-y-4 shadow-2xl relative overflow-hidden animate-fade-in">
+            {/* Ambient glows */}
+            <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-accent/10 blur-3xl pointer-events-none" />
+            <div className="absolute -left-10 -bottom-10 h-32 w-32 rounded-full bg-orange-500/10 blur-3xl pointer-events-none" />
+
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/10 text-2xl">
+              🏆
+            </div>
+            <h2 className="font-heading text-2xl font-extrabold text-white">
+              Match completed!
+            </h2>
+            <p className="text-sm text-muted max-w-md mx-auto">
+              You played this match as a guest. Create a free account to permanently save:
+            </p>
+
+            <div className="grid grid-cols-2 gap-3 max-w-sm mx-auto text-left text-sm py-2">
+              <div className="flex items-center gap-2 text-white">
+                <span className="text-green-400 font-bold">✓</span>
+                <span>ELO Rating</span>
+              </div>
+              <div className="flex items-center gap-2 text-white">
+                <span className="text-green-400 font-bold">✓</span>
+                <span>Match history</span>
+              </div>
+              <div className="flex items-center gap-2 text-white">
+                <span className="text-green-400 font-bold">✓</span>
+                <span>Win/Loss record</span>
+              </div>
+              <div className="flex items-center gap-2 text-white">
+                <span className="text-green-400 font-bold">✓</span>
+                <span>Leaderboard ranking</span>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto pt-2">
+              <Button href="/signup" className="flex-1">
+                Create Free Account
+              </Button>
+              <Button
+                variant="secondary"
+                className="flex-1"
+                onClick={() => setShowUpgradePrompt(false)}
+              >
+                Maybe Later
+              </Button>
+            </div>
+          </div>
+        )}
+
         {/* Header Block */}
         <header className="rounded-3xl border border-border bg-card p-6 text-center space-y-2">
           <p className="font-heading text-xl font-bold text-white uppercase tracking-wider">
@@ -324,6 +378,59 @@ export function SummaryScreen({ code }: { code: string }) {
   return (
     <PageShell maxWidth="max-w-[1600px]" className="page-enter px-5 py-8 space-y-8">
       <BackButton href="/match-history" label="Match History" />
+
+      <GuestUpgradeBanner />
+
+      {isGuest && showUpgradePrompt && (
+        <div className="rounded-3xl border border-accent/20 bg-gradient-to-br from-card to-accent/5 p-6 md:p-8 text-center space-y-4 shadow-2xl relative overflow-hidden animate-fade-in">
+          {/* Ambient glows */}
+          <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-accent/10 blur-3xl pointer-events-none" />
+          <div className="absolute -left-10 -bottom-10 h-32 w-32 rounded-full bg-orange-500/10 blur-3xl pointer-events-none" />
+
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/10 text-2xl">
+            🏆
+          </div>
+          <h2 className="font-heading text-2xl font-extrabold text-white">
+            Match completed!
+          </h2>
+          <p className="text-sm text-muted max-w-md mx-auto">
+            You played this match as a guest. Create a free account to permanently save:
+          </p>
+
+          <div className="grid grid-cols-2 gap-3 max-w-sm mx-auto text-left text-sm py-2">
+            <div className="flex items-center gap-2 text-white">
+              <span className="text-green-400 font-bold">✓</span>
+              <span>ELO Rating</span>
+            </div>
+            <div className="flex items-center gap-2 text-white">
+              <span className="text-green-400 font-bold">✓</span>
+              <span>Match history</span>
+            </div>
+            <div className="flex items-center gap-2 text-white">
+              <span className="text-green-400 font-bold">✓</span>
+              <span>Win/Loss record</span>
+            </div>
+            <div className="flex items-center gap-2 text-white">
+              <span className="text-green-400 font-bold">✓</span>
+              <span>Leaderboard ranking</span>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto pt-2">
+            <Button href="/signup" className="flex-1">
+              Create Free Account
+            </Button>
+            <Button
+              variant="secondary"
+              className="flex-1"
+              onClick={() => setShowUpgradePrompt(false)}
+            >
+              Maybe Later
+            </Button>
+          </div>
+        </div>
+      )}
+
       <header className="rounded-3xl border border-border bg-card p-6 text-center">
         <p className="font-heading text-xl font-bold text-white">
           {sportLabel(match.sport)}

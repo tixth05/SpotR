@@ -8,9 +8,28 @@ import CourtVisual from '@/components/landing/CourtVisual';
 
 export function LandingContent() {
   const { user, isGuest } = useAuth();
-  const loggedIn = Boolean(user) || isGuest;
-  const primaryButtonLabel = loggedIn ? "Create Match" : "Get Started";
-  const secondaryButtonLabel = loggedIn ? "Join a Match" : "Join Match";
+
+  let primaryHref = "/create";
+  let primaryLabel = "Create Match";
+  let secondaryHref = "/join";
+  let secondaryLabel = "Join Match";
+
+  if (isGuest) {
+    primaryHref = "/join";
+    primaryLabel = "Join Match";
+    secondaryHref = "/signup";
+    secondaryLabel = "Create Account";
+  } else if (!user) {
+    primaryHref = "/create";
+    primaryLabel = "Create Match";
+    secondaryHref = "/join";
+    secondaryLabel = "Join Match";
+  } else {
+    primaryHref = "/create";
+    primaryLabel = "Create Match";
+    secondaryHref = "/join";
+    secondaryLabel = "Join Match";
+  }
 
   return (
     <main className="bg-navy">
@@ -30,13 +49,13 @@ export function LandingContent() {
             </p>
             <div className="hero-actions mt-8 flex w-full max-w-sm flex-row items-center gap-4">
               <div className="flex-1">
-                <Button href="/create" fullWidth>
-                  {primaryButtonLabel}
+                <Button href={primaryHref} fullWidth>
+                  {primaryLabel}
                 </Button>
               </div>
               <div className="flex-1">
-                <Button href="/join" variant="outline" fullWidth>
-                  {secondaryButtonLabel}
+                <Button href={secondaryHref} variant="outline" fullWidth>
+                  {secondaryLabel}
                 </Button>
               </div>
             </div>
